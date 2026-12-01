@@ -1,0 +1,41 @@
+---
+import {getSettings, getFaqs, waLink} from '../lib/sanity'
+const [s, faqs] = await Promise.all([getSettings(), getFaqs()])
+const enabled = s?.chatbotEnabled !== false && faqs.length > 0
+const data = {
+  name: s?.chatbotName || 'Asistente SOSIMO®',
+  welcome: s?.chatbotWelcome || 'Hola, ¿en qué te puedo ayudar?',
+  fallback: s?.chatbotFallback || 'No tengo una respuesta exacta para eso, pero un asesor puede ayudarte.',
+  wa: waLink(s?.mainWhatsapp),
+  faqs: faqs.map((f: any) => ({q: f.question, a: f.answer, k: f.keywords || []})),
+}
+const json = JSON.stringify(data).replace(/</g, '\\u003c')
+---
+
+{
+  enabled && (
+    <>
+      <button class="chat-fab" type="button" aria-label="Abrir chat de ayuda" aria-expanded="false" data-chat-open>
+        💬<span class="badge"></span>
+      </button>
+      <section class="chat" role="dialog" aria-label={data.name} data-chat>
+        <div class="chat-h">
+          <div class="av">🤖</div>
+          <div><b>{data.name}</b><small>Respuestas al instante</small></div>
+          <button type="button" aria-label="Cerrar chat" data-chat-close>✕</button>
+        </div>
+        <div class="chat-m" data-chat-msgs aria-live="polite" />
+        <div class="chat-q" data-chat-quick />
+        <form class="chat-f" data-chat-form>
+          <input name="q" placeholder="Escribe tu pregunta…" autocomplete="off" maxlength="200" aria-label="Tu pregunta" />
+          <button type="submit">Enviar</button>
+        </form>
+      </section>
+      <script type="application/json" id="chat-data" is:inline set:html={json} />
+    </>
+  )
+}
+
+<script>
+  import '../scripts/chatbot'
+</script>

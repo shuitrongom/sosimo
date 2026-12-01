@@ -1,0 +1,51 @@
+---
+import Base from '../../layouts/Base.astro'
+import {getPosts, getSettings, img} from '../../lib/sanity'
+import {portableToHtml} from '../../lib/portable'
+
+export async function getStaticPaths() {
+  const posts = await getPosts()
+  return posts.map((p: any) => ({params: {slug: p.slug}, props: {p}}))
+}
+const {p} = Astro.props
+const s = await getSettings()
+const html = portableToHtml(p.body, (b: any) => img(b, 1400))
+const fmt = new Intl.DateTimeFormat('es-MX', {dateStyle: 'long'}).format(new Date(p.publishedAt))
+const url = new URL(`/blog/${p.slug}`, Astro.site).href
+const ld = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: p.title,
+  description: p.excerpt,
+  datePublished: p.publishedAt,
+  dateModified: p._updatedAt || p.publishedAt,
+  image: p.cover ? img(p.cover, 1200, 630) : undefined,
+  author: {'@type': 'Organization', name: s?.companyName || 'SOSIMO®'},
+  publisher: {'@type': 'Organization', name: s?.companyName || 'SOSIMO®'},
+  mainEntityOfPage: url,
+}
+---
+
+<Base
+  title={p.seo?.title || p.title}
+  description={p.seo?.description || p.excerpt}
+  image={p.seo?.ogImage ? img(p.seo.ogImage, 1200, 630) : p.cover ? img(p.cover, 1200, 630) : undefined}
+  path={`/blog/${p.slug}`}
+  jsonLd={[ld]}
+  ogType="article"
+>
+  <section class="phero">
+    <div class="wrap">
+      <div class="crumbs"><a href="/">Inicio</a> / <a href="/blog">Blog</a></div>
+      <h1>{p.title}</h1>
+      <p>{fmt}</p>
+    </div>
+  </section>
+  <article class="s">
+    <div class="wrap">
+      {p.cover && <img src={img(p.cover, 1400, 700)} alt={p.cover.alt || p.title} style="border-radius:24px;margin:0 auto 40px;max-width:900px;width:100%" />}
+      <div class="prose" set:html={html} />
+      <div class="btns" style="justify-content:center;margin-top:56px"><a class="btn p" href="/#contacto">Agenda una Discovery Session</a></div>
+    </div>
+  </article>
+</Base>

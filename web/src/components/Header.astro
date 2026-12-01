@@ -1,0 +1,30 @@
+---
+import {getSettings, getPosts, img} from '../lib/sanity'
+const [s, posts] = await Promise.all([getSettings(), getPosts()])
+const logo = s?.logo ? img(s.logo, 240) : ''
+const name = s?.companyName || 'SOSIMO®'
+---
+
+<header class="site-header" id="siteHeader">
+  {
+    s?.announcementEnabled && s?.announcementText && (
+      <div class="ann">
+        {s.announcementLink ? <a href={s.announcementLink}>{s.announcementText}</a> : s.announcementText}
+      </div>
+    )
+  }
+  <div class="hbar">
+    <a class="logo" href="/" aria-label={`${name} · Inicio`}>
+      {logo ? <img src={logo} alt={name} height="34" /> : <span>SOS<b>I</b>MO<sup>®</sup></span>}
+    </a>
+    <button class="burger" type="button" aria-label="Abrir menú" aria-expanded="false" data-menu>☰</button>
+    <nav class="nav" id="nav" aria-label="Principal">
+      <a href="/productos">Productos</a>
+      <a href="/#funciona">Cómo funciona</a>
+      <a href="/#industrias">Industrias</a>
+      <a href="/#videos">Videos</a>
+      {posts.length > 0 && <a href="/blog">Blog</a>}
+      <a class="nav-cta" href="/#contacto">Agenda una sesión</a>
+    </nav>
+  </div>
+</header>

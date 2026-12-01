@@ -1,0 +1,94 @@
+---
+import '@fontsource-variable/inter'
+import '../styles/global.css'
+import Header from '../components/Header.astro'
+import Footer from '../components/Footer.astro'
+import Chatbot from '../components/Chatbot.astro'
+import {getSettings, img} from '../lib/sanity'
+
+interface Props {
+  title?: string
+  description?: string
+  image?: string
+  path?: string
+  noindex?: boolean
+  jsonLd?: any[]
+  ogType?: string
+}
+const {title, description, image, path, noindex = false, jsonLd = [], ogType = 'website'} = Astro.props
+
+const s = await getSettings()
+const siteName = s?.companyName || 'SOSIMO®'
+const fullTitle = title ? `${title} | ${siteName}` : s?.seo?.defaultTitle || siteName
+const desc = description || s?.seo?.defaultDescription || ''
+const site = Astro.site ?? new URL('https://www.sosimosm.com')
+const canonical = new URL(path ?? Astro.url.pathname, site).href
+const ogImg = image || (s?.seo?.ogImage ? img(s.seo.ogImage, 1200, 630) : '')
+const gaId = /^G-[A-Z0-9]+$/.test(s?.seo?.gaId || '') ? s.seo.gaId : ''
+
+const org = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: siteName,
+  url: site.href,
+  description: s?.seo?.defaultDescription || undefined,
+  logo: s?.logo ? img(s.logo, 400) : undefined,
+  email: s?.generalEmail || undefined,
+  sameAs: (s?.social || []).map((x: any) => x.url),
+  contactPoint: (s?.contacts || []).map((c: any) => ({
+    '@type': 'ContactPoint',
+    contactType: 'sales',
+    name: c.name,
+    email: c.email,
+    telephone: c.phone ? '+52 ' + String(c.phone).replace(/\D/g, '') : undefined,
+    areaServed: 'MX',
+    availableLanguage: 'es',
+  })),
+}
+const ld = JSON.stringify([org, ...jsonLd]).replace(/</g, '\\u003c')
+---
+
+<!doctype html>
+<html lang="es-MX">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={desc} />
+    <link rel="canonical" href={canonical} />
+    <meta name="robots" content={noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large'} />
+    <meta name="theme-color" content="#060a13" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content={siteName} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={desc} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content="es_MX" />
+    {ogImg && <meta property="og:image" content={ogImg} />}
+    <meta name="twitter:card" content={ogImg ? 'summary_large_image' : 'summary'} />
+    {s?.seo?.searchConsole && <meta name="google-site-verification" content={s.seo.searchConsole} />}
+    <script type="application/ld+json" is:inline set:html={ld} />
+    {gaId && <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`}></script>}
+    {gaId && <script is:inline define:vars={{gaId}}>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config',gaId);</script>}
+  </head>
+  <body>
+    <a class="skip" href="#main">Saltar al contenido</a>
+    <Header />
+    <main id="main"><slot /></main>
+    <Footer />
+    <Chatbot />
+
+    <div id="modal" role="dialog" aria-modal="true" aria-label="Reproductor de video">
+      <div class="mbox">
+        <button class="mx" type="button" aria-label="Cerrar video">✕</button>
+        <div class="mv" id="mv"></div>
+        <div class="mt" id="mt"></div>
+      </div>
+    </div>
+
+    <script>
+      import '../scripts/ui'
+    </script>
+  </body>
+</html>

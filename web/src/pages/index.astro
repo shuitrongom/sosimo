@@ -1,0 +1,286 @@
+---
+import Base from '../layouts/Base.astro'
+import ProductViewer from '../components/ProductViewer.astro'
+import ProductCard from '../components/ProductCard.astro'
+import ContactForm from '../components/ContactForm.astro'
+import {getHome, getSettings, getProducts, getIndustries, getVideos, getFaqs, img, waLink} from '../lib/sanity'
+
+const [h, s, products, industries, videos, faqs] = await Promise.all([getHome(), getSettings(), getProducts(), getIndustries(), getVideos(), getFaqs()])
+if (!h) throw new Error('No existe el documento «Página de inicio» en Sanity. Ejecuta en la carpeta studio: npm run seed')
+
+const viewerProduct = products.find((p: any) => p._id === h.featuredId) ?? products[0]
+const homeProducts = products.filter((p: any) => p.featured !== false).slice(0, 6)
+const homeVideos = videos.filter((v: any) => v.showOnHome !== false).slice(0, 5)
+const link = (c?: {link?: string}) => c?.link || '#'
+const wa = waLink(s?.mainWhatsapp, 'Hola, me gustaría agendar una Discovery Session con SOSIMO®.')
+
+const faqLd = faqs.length
+  ? {
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: faqs.map((f: any) => ({'@type': 'Question', name: f.question, acceptedAnswer: {'@type': 'Answer', text: f.answer}})),
+    }
+  : null
+const siteLd = {'@context': 'https://schema.org', '@type': 'WebSite', name: s?.companyName || 'SOSIMO®', url: Astro.site?.href, inLanguage: 'es-MX'}
+
+const title = h.seo?.title
+const description = h.seo?.description
+const ogImage = h.seo?.ogImage ? img(h.seo.ogImage, 1200, 630) : undefined
+---
+
+<Base title={title} description={description} image={ogImage} path="/" jsonLd={[siteLd, ...(faqLd ? [faqLd] : [])]}>
+  <!-- ═════════ PORTADA ═════════ -->
+  <header class="hero" id="inicio">
+    {h.heroBgVideo && <video id="bgvid" data-src={h.heroBgVideo} muted loop playsinline preload="none" aria-hidden="true"></video>}
+    <div class="dotgrid"></div>
+    <canvas id="globe" aria-label="Globo terráqueo interactivo con rutas de envío. Arrástralo para girarlo."></canvas>
+
+    {(h.heroChips || []).slice(0, 4).map((c: any, i: number) => (
+      <div class={`chip c${i + 1}${c.alert ? ' al' : ''}`}>{c.label}<b>{c.value}</b></div>
+    ))}
+    {(h.heroChips || []).length > 0 && <div class="ex">Lecturas de ejemplo</div>}
+
+    <div class="wrap hero-in">
+      {h.heroKicker && <div class="kick">{h.heroKicker}</div>}
+      <h1>{h.heroTitleBefore}<br /><span class="grad">{h.heroTitleHighlight}</span></h1>
+      {h.heroSubtitle && <p class="lead">{h.heroSubtitle}</p>}
+      <div class="btns">
+        {h.heroVideoSrc && (
+          <button class="btn p" type="button" data-video-src={h.heroVideoSrc} data-video-title={h.heroVideoLabel || 'Video'}>
+            <span class="pl"></span>{h.heroVideoLabel || 'Ver video'}
+          </button>
+        )}
+        {h.heroPrimaryCta?.label && (
+          <a class={h.heroVideoSrc ? 'btn s' : 'btn p'} href={link(h.heroPrimaryCta)}>{h.heroPrimaryCta.label}</a>
+        )}
+        {h.heroSecondaryCta?.label && <a class="btn s" href={link(h.heroSecondaryCta)}>{h.heroSecondaryCta.label}</a>}
+      </div>
+      {(h.heroTags || []).length > 0 && <div class="tags">{h.heroTags.map((t: string) => <span>{t}</span>)}</div>}
+    </div>
+    <div class="scroll"><i></i>Desliza</div>
+  </header>
+
+  {industries.length > 0 && (
+    <div class="mq" aria-hidden="true">
+      <div>{[...industries, ...industries].map((i: any) => <span>{i.name}</span>)}</div>
+    </div>
+  )}
+
+  <!-- ═════════ PRESENTACIÓN ═════════ -->
+  <section class="s" id="conoce">
+    <div class="wrap">
+      <div class="about">
+        <div class="rv">
+          {h.aboutLabel && <div class="lab">{h.aboutLabel}</div>}
+          <h2 class="h2">{h.aboutTitle}</h2>
+          <p class="sub">{h.aboutText}</p>
+          {h.aboutQuote && <div class="quote">{h.aboutQuote}</div>}
+        </div>
+        <div class="cards c2" style="margin-top:0">
+          {(h.valueCards || []).map((c: any) => (
+            <div class="card rv">
+              <div class="ic">{c.icon}</div>
+              <h3>{c.title}</h3>
+              <p>{c.text}</p>
+              {c.tag && <span class="tg">{c.tag}</span>}
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═════════ PRODUCTO 3D ═════════ -->
+  {viewerProduct && (
+    <section class="s alt" id="producto">
+      <div class="wrap">
+        {h.viewerLabel && <div class="lab rv">{h.viewerLabel}</div>}
+        <h2 class="h2 rv">{h.viewerTitle}</h2>
+        {h.viewerText && <p class="sub rv">{h.viewerText}</p>}
+        <div class="pv rv">
+          <ProductViewer product={viewerProduct} />
+          <div class="pinfo">
+            <div class="lab">Multi-parámetro</div>
+            <h3>{h.capsTitle}</h3>
+            {h.capsText && <p>{h.capsText}</p>}
+            <div class="sl">
+              {(h.capabilities || []).slice(0, 6).map((c: any) => (
+                <div class="si"><div class="ic">{c.icon}</div><div><b>{c.title}</b><span>{c.text}</span></div></div>
+              ))}
+            </div>
+            <div class="btns" style="margin-top:14px"><a class="btn s" href={`/productos/${viewerProduct.slug}`}>Ver ficha completa →</a></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  )}
+
+  <!-- ═════════ CÓMO FUNCIONA ═════════ -->
+  <section class="s" id="funciona">
+    <div class="wrap">
+      {h.stepsLabel && <div class="lab rv">{h.stepsLabel}</div>}
+      <h2 class="h2 rv">{h.stepsTitle}</h2>
+      <div class="steps">
+        {(h.steps || []).map((st: any, i: number) => (
+          <div class="stp rv">
+            <span class="n">PASO {i + 1}</span>
+            <h3>{st.title}</h3>
+            <p>{st.text}</p>
+            {st.tag && <div class="ft">{st.tag}</div>}
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- ═════════ PORTAFOLIO ═════════ -->
+  <section class="s alt" id="portafolio">
+    <div class="wrap">
+      {h.portfolioLabel && <div class="lab rv">{h.portfolioLabel}</div>}
+      <h2 class="h2 rv">{h.portfolioTitle}</h2>
+      <div class="cards c4">
+        {(h.portfolio || []).map((c: any) => (
+          <div class="card rv">
+            <div class="ic">{c.icon}</div>
+            <h3>{c.title}</h3>
+            <p>{c.text}</p>
+            {c.tag && <span class="tg">{c.tag}</span>}
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- ═════════ PRODUCTOS ═════════ -->
+  {homeProducts.length > 0 && (
+    <section class="s" id="productos">
+      <div class="wrap">
+        <div class="lab rv">Catálogo</div>
+        <h2 class="h2 rv">{h.productsTitle}</h2>
+        {h.productsText && <p class="sub rv">{h.productsText}</p>}
+        <div class="pgrid">{homeProducts.map((p: any) => <ProductCard p={p} />)}</div>
+        <div class="btns"><a class="btn s" href="/productos">Ver todos los productos →</a></div>
+      </div>
+    </section>
+  )}
+
+  <!-- ═════════ INDUSTRIAS ═════════ -->
+  {industries.length > 0 && (
+    <section class="s alt" id="industrias">
+      <div class="wrap" data-tabs>
+        <div class="lab rv">Sectores e industrias</div>
+        <h2 class="h2 rv">{h.industriesTitle}</h2>
+        {h.industriesText && <p class="sub rv">{h.industriesText}</p>}
+        <div class="tabs rv" role="tablist">
+          {industries.map((i: any, n: number) => (
+            <button type="button" role="tab" data-tab={i.slug} class={n === 0 ? 'on' : ''} aria-selected={n === 0 ? 'true' : 'false'}>{i.icon} {i.name}</button>
+          ))}
+        </div>
+        {industries.map((i: any, n: number) => (
+          <div class="tp" data-panel={i.slug} hidden={n !== 0} role="tabpanel">
+            <div>
+              <h3>{i.headline}</h3>
+              {i.description && <p class="d">{i.description}</p>}
+              {(i.flowSteps || []).length > 0 && <div class="flow">{i.flowSteps.map((f: string) => <i>{f}</i>)}</div>}
+              <a class="more" href={`/industrias/${i.slug}`}>Ver más sobre {i.name} →</a>
+            </div>
+            {(i.benefits || []).length > 0 && (
+              <ul>{i.benefits.map((b: any) => <li><b>{b.title}</b><span>{b.text}</span></li>)}</ul>
+            )}
+          </div>
+        ))}
+      </div>
+    </section>
+  )}
+
+  <!-- ═════════ VIDEOS ═════════ -->
+  {homeVideos.length > 0 && (
+    <section class="s" id="videos">
+      <div class="wrap">
+        <div class="lab rv">Videos</div>
+        <h2 class="h2 rv">{h.videosTitle}</h2>
+        {h.videosText && <p class="sub rv">{h.videosText}</p>}
+        <div class="vids">
+          {homeVideos.map((v: any, i: number) => (
+            <button class={`vid rv${i === 0 ? ' big' : ''}${v.src ? '' : ' soon'}`} type="button" data-video-src={v.src || ''} data-video-title={v.title}>
+              <div><div class="vp"></div><b>{v.title}</b><span>{v.src ? v.description : 'Próximamente'}</span></div>
+            </button>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <!-- ═════════ CIFRAS ═════════ -->
+  {(h.stats || []).length > 0 && (
+    <section class="s alt" id="impacto">
+      <div class="wrap">
+        <div class="lab rv">Impacto estimado</div>
+        <h2 class="h2 rv">{h.statsTitle}</h2>
+        <div class="stats">
+          {h.stats.map((st: any) => (
+            <div class="stat rv"><div class="num grad" data-count={st.value} data-suffix={st.suffix || ''}>0{st.suffix || ''}</div><p>{st.label}</p></div>
+          ))}
+        </div>
+        {h.statsNote && <p class="note">{h.statsNote}</p>}
+      </div>
+    </section>
+  )}
+
+  <!-- ═════════ PREGUNTAS FRECUENTES ═════════ -->
+  {faqs.length > 0 && (
+    <section class="s" id="faq">
+      <div class="wrap">
+        <div class="lab rv">Resolvemos tus dudas</div>
+        <h2 class="h2 rv">{h.faqTitle}</h2>
+        <div class="faqs">
+          {faqs.map((f: any) => (
+            <details class="rv"><summary>{f.question}</summary><div class="a">{f.answer}</div></details>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <!-- ═════════ CONTACTO ═════════ -->
+  <section class="cta" id="contacto">
+    <div class="wrap cta-grid">
+      <div>
+        {h.ctaKicker && <div class="kick">{h.ctaKicker}</div>}
+        <h2>{h.ctaTitle}</h2>
+        {h.ctaText && <p class="lead">{h.ctaText}</p>}
+        <div class="contacts">
+          {(s?.contacts || []).map((c: any) => (
+            <div class="ct">
+              <b>{c.name}</b>
+              {c.role && <span>{c.role}<br /></span>}
+              {c.email && <a href={`mailto:${c.email}`}>{c.email}</a>}<br />
+              {c.phone && <a href={`tel:+52${String(c.phone).replace(/\D/g, '')}`}>{c.phone}</a>}
+              {c.whatsapp && <span> · <a href={waLink(c.whatsapp, 'Hola, me gustaría agendar una Discovery Session.')} target="_blank" rel="noopener">WhatsApp</a></span>}
+            </div>
+          ))}
+        </div>
+        {wa && <div class="btns"><a class="btn wa" href={wa} target="_blank" rel="noopener">Escribir por WhatsApp</a></div>}
+      </div>
+      <ContactForm />
+    </div>
+  </section>
+</Base>
+
+<script>
+  // El globo 3D se carga después de pintar el texto: la portada aparece al instante.
+  const canvas = document.getElementById('globe') as HTMLCanvasElement | null
+  const hero = document.getElementById('inicio')
+  if (canvas && hero) {
+    const start = async () => {
+      try {
+        const {initGlobe} = await import('../scripts/globe')
+        initGlobe(canvas, hero)
+      } catch (e) {
+        console.error('Globo 3D no disponible', e)
+      }
+    }
+    if (document.readyState === 'complete') start()
+    else addEventListener('load', start, {once: true})
+  }
+</script>

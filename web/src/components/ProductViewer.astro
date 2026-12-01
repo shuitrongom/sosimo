@@ -1,0 +1,57 @@
+---
+// Visor 3D de producto. Gira en cualquier dirección. Usa el modelo .glb del producto
+// o, si todavía no se sube, una forma 3D de muestra según el tipo de producto.
+const {product} = Astro.props
+const hs = (product?.hotspots || []).map((h: any) => ({label: h.label, detail: h.detail, x: h.x, y: h.y, side: h.side}))
+const hasModel = !!product?.modelUrl
+---
+
+<div
+  class="viewer"
+  data-viewer
+  data-model={product?.modelUrl || ''}
+  data-preset={product?.category || 'tracker'}
+  data-rotx={product?.modelRotationX || 0}
+  data-roty={product?.modelRotationY || 0}
+  data-hotspots={JSON.stringify(hs)}
+>
+  <canvas tabindex="0" aria-label={`${product?.name || 'Producto'} en 3D. Arrastra para girarlo o usa las flechas del teclado.`}></canvas>
+  <div class="vh"><span><b>{product?.name || 'Producto'}</b></span><span class="deg"><span data-deg>000</span>°</span></div>
+  <div data-hslayer></div>
+  <div class="drag" data-hint>
+    <svg width="26" height="14" viewBox="0 0 26 14" fill="none" stroke="#94a3bb" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 2 2 7l5 5M19 2l5 5-5 5M2 7h22"></path></svg>
+    Arrastra para girar
+  </div>
+  <div class="vbar">
+    <button type="button" data-v="0">Frente</button>
+    <button type="button" data-v="90">Lateral</button>
+    <button type="button" data-v="180">Posterior</button>
+    {hs.length > 0 && <button type="button" data-v="s" data-sensors>Sensores</button>}
+    <button type="button" data-v="a" class="on" data-auto>Giro automático</button>
+  </div>
+  {!hasModel && <div class="vcap">Modelo ilustrativo. Se reemplaza al subir el archivo 3D real.</div>}
+  <div class="pfail" data-fail><div><b>No se pudo cargar el visor 3D.</b><br />Necesita un navegador con WebGL (Chrome, Edge, Safari o Firefox actualizados).</div></div>
+</div>
+
+<script>
+  // El 3D solo se descarga cuando el visor está por aparecer en pantalla (mejor velocidad y SEO).
+  const els = document.querySelectorAll<HTMLElement>('[data-viewer]')
+  if (els.length) {
+    const io = new IntersectionObserver(
+      (entries) =>
+        entries.forEach(async (e) => {
+          if (!e.isIntersecting) return
+          io.unobserve(e.target)
+          try {
+            const {initViewer} = await import('../scripts/viewer')
+            await initViewer(e.target as HTMLElement)
+          } catch (err) {
+            console.error(err)
+            e.target.querySelector('[data-fail]')?.classList.add('show')
+          }
+        }),
+      {rootMargin: '300px'},
+    )
+    els.forEach((el) => io.observe(el))
+  }
+</script>

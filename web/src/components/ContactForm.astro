@@ -1,0 +1,74 @@
+---
+import {getSettings, getProducts, waLink} from '../lib/sanity'
+const {interest = ''} = Astro.props
+const [s, products] = await Promise.all([getSettings(), getProducts()])
+const turnstile = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || ''
+const wa = waLink(s?.mainWhatsapp, 'Hola, me gustaría agendar una Discovery Session con SOSIMO®.')
+---
+
+<form class="form" data-contact novalidate data-wa={wa} data-interest={interest}>
+  <h3>Cuéntanos de tu operación</h3>
+  <div class="fr">
+    <label>Nombre *<input name="name" autocomplete="name" required maxlength="100" /></label>
+    <label>Empresa<input name="company" autocomplete="organization" maxlength="120" /></label>
+  </div>
+  <div class="fr">
+    <label>Correo *<input name="email" type="email" autocomplete="email" required maxlength="160" /></label>
+    <label>Teléfono / WhatsApp<input name="phone" type="tel" autocomplete="tel" maxlength="30" /></label>
+  </div>
+  <label>
+    Me interesa
+    <select name="interest">
+      <option value="Discovery Session">Agendar una Discovery Session</option>
+      {products.map((p: any) => <option value={p.name} selected={p.name === interest}>{p.name}</option>)}
+      <option value="Otro">Otro</option>
+    </select>
+  </label>
+  <label>Mensaje<textarea name="message" maxlength="2000" placeholder="¿Qué mercancía mueves, por dónde y qué te preocupa proteger?"></textarea></label>
+  <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
+  {turnstile && <div class="cf-turnstile" data-sitekey={turnstile} data-theme="dark"></div>}
+  {turnstile && <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>}
+  <button class="btn p" type="submit" data-submit>Enviar mensaje</button>
+  <div class="fmsg" data-msg hidden role="status"></div>
+  <p class="priv">Usaremos tus datos únicamente para responder tu solicitud.</p>
+</form>
+
+<script>
+  document.querySelectorAll<HTMLFormElement>('[data-contact]').forEach((form) => {
+    const msg = form.querySelector<HTMLElement>('[data-msg]')!
+    const btn = form.querySelector<HTMLButtonElement>('[data-submit]')!
+    const show = (cls: string, html: string) => {
+      msg.hidden = false
+      msg.className = 'fmsg ' + cls
+      msg.innerHTML = html
+    }
+    const q = new URLSearchParams(location.search).get('producto')
+    if (q) {
+      const sel = form.querySelector<HTMLSelectElement>('select[name=interest]')!
+      for (const o of Array.from(sel.options)) if (o.value === q) sel.value = q
+    }
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault()
+      const fd = new FormData(form)
+      const data = Object.fromEntries(fd.entries()) as Record<string, string>
+      if (!data.name?.trim() || !/^\S+@\S+\.\S+$/.test(data.email || '')) {
+        show('err', 'Escribe tu nombre y un correo válido.')
+        return
+      }
+      btn.disabled = true
+      btn.textContent = 'Enviando…'
+      const wa = form.dataset.wa
+      try {
+        const r = await fetch('/api/contact', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify(data)})
+        if (!r.ok) throw new Error(String(r.status))
+        form.reset()
+        show('ok', '¡Gracias! Recibimos tu mensaje y un asesor te contactará pronto.')
+      } catch {
+        show('err', 'No pudimos enviar el formulario en este momento.' + (wa ? ` Escríbenos directo por <a href="${wa}" target="_blank" rel="noopener">WhatsApp</a>.` : ' Inténtalo de nuevo más tarde.'))
+      } finally {
+        btn.disabled = false
+        btn.textContent = 'Enviar mensaje'
+      }
+    })
+  })
+</script>

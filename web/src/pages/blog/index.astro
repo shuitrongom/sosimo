@@ -1,0 +1,38 @@
+---
+import Base from '../../layouts/Base.astro'
+import {getPosts, img} from '../../lib/sanity'
+
+const posts = await getPosts()
+const fmt = (d: string) => new Intl.DateTimeFormat('es-MX', {dateStyle: 'long'}).format(new Date(d))
+---
+
+<Base title="Blog" description="Artículos sobre trazabilidad, cadena de frío, seguridad de carga y logística." path="/blog">
+  <section class="phero">
+    <div class="wrap">
+      <div class="crumbs"><a href="/">Inicio</a> / Blog</div>
+      <h1>Ideas para proteger <span class="grad">tu carga.</span></h1>
+      <p>Guías y casos sobre trazabilidad, cadena de frío y seguridad en el transporte.</p>
+    </div>
+  </section>
+  <section class="s">
+    <div class="wrap">
+      {posts.length === 0 ? (
+        <p class="empty">Pronto publicaremos nuestros primeros artículos.</p>
+      ) : (
+        <div class="pgrid">
+          {posts.map((p: any) => (
+            <a class="pc rv" href={`/blog/${p.slug}`}>
+              <div class="im">{p.cover ? <img src={img(p.cover, 640, 480)} alt={p.cover.alt || p.title} loading="lazy" style="padding:0;object-fit:cover" /> : <span class="ph">📰</span>}</div>
+              <div class="bd">
+                <span class="cat">{fmt(p.publishedAt)}</span>
+                <h3>{p.title}</h3>
+                <p>{p.excerpt}</p>
+                <span class="go">Leer artículo →</span>
+              </div>
+            </a>
+          ))}
+        </div>
+      )}
+    </div>
+  </section>
+</Base>

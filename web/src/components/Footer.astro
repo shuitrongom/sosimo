@@ -1,0 +1,38 @@
+---
+import {getSettings, getPosts} from '../lib/sanity'
+const [s, posts] = await Promise.all([getSettings(), getPosts()])
+const year = new Date().getFullYear()
+const name = s?.companyName || 'SOSIMO®'
+---
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="fgrid">
+      <div>
+        <a class="logo" href="/" style="padding:0"><span>SOS<b>I</b>MO<sup>®</sup></span></a>
+        <p>{s?.footerText || s?.tagline}</p>
+      </div>
+      <div>
+        <h4>Explorar</h4>
+        <a href="/productos">Productos</a>
+        <a href="/#industrias">Industrias</a>
+        <a href="/#funciona">Cómo funciona</a>
+        <a href="/#faq">Preguntas frecuentes</a>
+        {posts.length > 0 && <a href="/blog">Blog</a>}
+        <a href="/#contacto">Contacto</a>
+      </div>
+      <div>
+        <h4>Contacto</h4>
+        {s?.generalEmail && <a href={`mailto:${s.generalEmail}`}>{s.generalEmail}</a>}
+        {(s?.contacts || []).map((c: any) => (
+          <a href={c.email ? `mailto:${c.email}` : '#contacto'}>{c.name}{c.phone ? ` · ${c.phone}` : ''}</a>
+        ))}
+        {(s?.social || []).map((x: any) => <a href={x.url} rel="noopener" target="_blank">{x.label}</a>)}
+      </div>
+    </div>
+    <div class="fcopy">
+      <span>© {year} {name} Todos los derechos reservados.</span>
+      {s?.privacyUrl && <a href={s.privacyUrl} style="display:inline;padding:0">Aviso de privacidad</a>}
+    </div>
+  </div>
+</footer>

@@ -1,0 +1,133 @@
+---
+import Base from '../../layouts/Base.astro'
+import ProductViewer from '../../components/ProductViewer.astro'
+import ProductCard from '../../components/ProductCard.astro'
+import ContactForm from '../../components/ContactForm.astro'
+import {getProducts, getSettings, img, waLink, paragraphs} from '../../lib/sanity'
+
+export async function getStaticPaths() {
+  const products = await getProducts()
+  return products.map((p: any) => ({params: {slug: p.slug}, props: {p}}))
+}
+const {p} = Astro.props
+const [all, s] = await Promise.all([getProducts(), getSettings()])
+const related = all.filter((x: any) => x.slug !== p.slug).slice(0, 3)
+const has3d = !!p.modelUrl || (p.hotspots || []).length > 0 || !(p.images || []).length
+const wa = waLink(s?.mainWhatsapp, `Hola, quiero cotizar: ${p.name}`)
+const imgs = p.images || []
+const url = new URL(`/productos/${p.slug}`, Astro.site).href
+const ld = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name: p.name,
+    description: p.tagline || p.description,
+    image: imgs.map((i: any) => img(i, 1200)),
+    brand: {'@type': 'Brand', name: s?.companyName || 'SOSIMO®'},
+    category: p.tagline,
+    url,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      {'@type': 'ListItem', position: 1, name: 'Inicio', item: Astro.site?.href},
+      {'@type': 'ListItem', position: 2, name: 'Productos', item: new URL('/productos', Astro.site).href},
+      {'@type': 'ListItem', position: 3, name: p.name, item: url},
+    ],
+  },
+]
+---
+
+<Base
+  title={p.seo?.title || p.name}
+  description={p.seo?.description || p.tagline || (p.description || '').slice(0, 155)}
+  image={p.seo?.ogImage ? img(p.seo.ogImage, 1200, 630) : imgs[0] ? img(imgs[0], 1200, 630) : undefined}
+  path={`/productos/${p.slug}`}
+  jsonLd={ld}
+  ogType="product"
+>
+  <section class="phero">
+    <div class="wrap">
+      <div class="crumbs"><a href="/">Inicio</a> / <a href="/productos">Productos</a> / {p.name}</div>
+      <h1>{p.name}</h1>
+      {p.tagline && <p>{p.tagline}</p>}
+    </div>
+  </section>
+
+  <section class="s">
+    <div class="wrap pdetail">
+      <div>
+        {has3d ? (
+          <ProductViewer product={p} />
+        ) : (
+          <div class="gal" data-gallery>
+            <div class="main"><img data-main src={img(imgs[0], 1200, 900)} alt={imgs[0].alt || p.name} width="1200" height="900" /></div>
+            {imgs.length > 1 && (
+              <div class="th">
+                {imgs.map((im: any, i: number) => (
+                  <button type="button" data-thumb data-full={img(im, 1200, 900)} data-alt={im.alt || p.name} class={i === 0 ? 'on' : ''} aria-label={`Foto ${i + 1}`}>
+                    <img src={img(im, 160, 160)} alt="" loading="lazy" />
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+        {has3d && imgs.length > 0 && (
+          <div class="gal" data-gallery style="margin-top:18px">
+            <div class="th">
+              {imgs.map((im: any, i: number) => (
+                <a href={img(im, 1600)} target="_blank" rel="noopener" style="width:96px;height:96px;border:1px solid var(--line);border-radius:14px;background:#0a1322;padding:6px;display:block">
+                  <img src={img(im, 200, 200)} alt={im.alt || p.name} loading="lazy" style="width:100%;height:100%;object-fit:contain" />
+                </a>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+
+      <div class="panelbox">
+        {paragraphs(p.description).map((t: string) => <p style="color:var(--mut);line-height:1.75;margin-bottom:12px">{t}</p>)}
+        {(p.highlights || []).length > 0 && (
+          <>
+            <h2>Lo más importante</h2>
+            <ul class="hl">{p.highlights.map((x: string) => <li>{x}</li>)}</ul>
+          </>
+        )}
+        {(p.specs || []).length > 0 && (
+          <>
+            <h2>Especificaciones</h2>
+            <table class="specs"><tbody>{p.specs.map((x: any) => <tr><th>{x.label}</th><td>{x.value}</td></tr>)}</tbody></table>
+          </>
+        )}
+        {p.recommendedUse && (<><h2>Uso recomendado</h2><p style="color:var(--mut)">{p.recommendedUse}</p></>)}
+        <div class="btns">
+          <a class="btn p" href="#cotizar">Solicitar cotización</a>
+          {wa && <a class="btn wa" href={wa} target="_blank" rel="noopener">WhatsApp</a>}
+          {p.datasheetUrl && <a class="btn s" href={p.datasheetUrl} target="_blank" rel="noopener">Ficha técnica (PDF)</a>}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta" id="cotizar">
+    <div class="wrap cta-grid">
+      <div>
+        <div class="kick">Cotización</div>
+        <h2>Cuéntanos qué necesitas proteger.</h2>
+        <p class="lead">Un asesor te ayudará a elegir el producto y la configuración adecuados para tu operación.</p>
+      </div>
+      <ContactForm interest={p.name} />
+    </div>
+  </section>
+
+  {related.length > 0 && (
+    <section class="s alt">
+      <div class="wrap">
+        <h2 class="h2">Otros productos</h2>
+        <div class="pgrid">{related.map((r: any) => <ProductCard p={r} />)}</div>
+      </div>
+    </section>
+  )}
+</Base>

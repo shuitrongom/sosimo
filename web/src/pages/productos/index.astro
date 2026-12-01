@@ -1,0 +1,46 @@
+---
+import Base from '../../layouts/Base.astro'
+import ProductCard from '../../components/ProductCard.astro'
+import {getProducts, getSettings} from '../../lib/sanity'
+
+const [products, s] = await Promise.all([getProducts(), getSettings()])
+const labels: Record<string, string> = {tracker: 'Dispositivos multisensor', sticker: 'Etiquetas adhesivas', magnet: 'Magnéticos', keyring: 'Personal y mascotas'}
+const cats = [...new Set(products.map((p: any) => p.category))].filter(Boolean) as string[]
+const ld = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  itemListElement: products.map((p: any, i: number) => ({'@type': 'ListItem', position: i + 1, url: new URL(`/productos/${p.slug}`, Astro.site).href, name: p.name})),
+}
+---
+
+<Base
+  title="Productos de monitoreo y rastreo"
+  description="Dispositivos IoT multisensor, etiquetas adhesivas, rastreadores magnéticos y Bluetooth para monitorear carga y activos en tiempo real."
+  path="/productos"
+  jsonLd={[ld]}
+>
+  <section class="phero">
+    <div class="wrap">
+      <div class="crumbs"><a href="/">Inicio</a> / Productos</div>
+      <h1>Productos para <span class="grad">cada necesidad.</span></h1>
+      <p>Hardware multisensor, etiquetas adhesivas y rastreadores Bluetooth, todos administrados desde una sola plataforma web y app.</p>
+    </div>
+  </section>
+  <section class="s">
+    <div class="wrap">
+      {products.length === 0 ? (
+        <p class="empty">Pronto publicaremos nuestro catálogo.</p>
+      ) : (
+        <>
+          {cats.length > 1 && (
+            <div class="filters" data-filters role="group" aria-label="Filtrar por tipo">
+              <button type="button" class="on" data-cat="all">Todos</button>
+              {cats.map((c) => <button type="button" data-cat={c}>{labels[c] || c}</button>)}
+            </div>
+          )}
+          <div class="pgrid" data-pgrid>{products.map((p: any) => <ProductCard p={p} />)}</div>
+        </>
+      )}
+    </div>
+  </section>
+</Base>

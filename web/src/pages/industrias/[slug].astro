@@ -1,0 +1,66 @@
+---
+import Base from '../../layouts/Base.astro'
+import ContactForm from '../../components/ContactForm.astro'
+import {getIndustries, img} from '../../lib/sanity'
+
+export async function getStaticPaths() {
+  const list = await getIndustries()
+  return list.map((i: any) => ({params: {slug: i.slug}, props: {i}}))
+}
+const {i} = Astro.props
+const all = await getIndustries()
+const others = all.filter((x: any) => x.slug !== i.slug)
+---
+
+<Base
+  title={i.seo?.title || `${i.name}: monitoreo y trazabilidad`}
+  description={i.seo?.description || i.description || i.headline}
+  image={i.seo?.ogImage ? img(i.seo.ogImage, 1200, 630) : undefined}
+  path={`/industrias/${i.slug}`}
+>
+  <section class="phero">
+    <div class="wrap">
+      <div class="crumbs"><a href="/">Inicio</a> / <a href="/#industrias">Industrias</a> / {i.name}</div>
+      <div class="kick">{i.icon} {i.name}</div>
+      <h1>{i.headline}</h1>
+      {i.description && <p>{i.description}</p>}
+    </div>
+  </section>
+
+  <section class="s">
+    <div class="wrap">
+      {(i.flowSteps || []).length > 0 && (
+        <>
+          <div class="lab">Cómo funciona en esta industria</div>
+          <div class="flow">{i.flowSteps.map((f: string) => <i>{f}</i>)}</div>
+        </>
+      )}
+      {(i.benefits || []).length > 0 && (
+        <>
+          <div class="lab" style="margin-top:48px">Beneficios</div>
+          <ul class="blist" style="max-width:820px">{i.benefits.map((b: any) => <li><b>{b.title}</b><span>{b.text}</span></li>)}</ul>
+        </>
+      )}
+    </div>
+  </section>
+
+  <section class="cta" id="contacto">
+    <div class="wrap cta-grid">
+      <div>
+        <div class="kick">Hablemos</div>
+        <h2>Agenda una Discovery Session</h2>
+        <p class="lead">Cuéntanos cómo es tu operación en {i.name} y te mostramos cómo SOSIMO® la protege.</p>
+      </div>
+      <ContactForm />
+    </div>
+  </section>
+
+  {others.length > 0 && (
+    <section class="s alt">
+      <div class="wrap">
+        <h2 class="h2">Otras industrias</h2>
+        <div class="tabs">{others.map((o: any) => <a class="btn s" href={`/industrias/${o.slug}`}>{o.icon} {o.name}</a>)}</div>
+      </div>
+    </section>
+  )}
+</Base>

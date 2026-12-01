@@ -1,0 +1,19 @@
+---
+import {img} from '../lib/sanity'
+const {p} = Astro.props
+const cats: Record<string, string> = {tracker: 'Dispositivo multisensor', sticker: 'Etiqueta adhesiva', magnet: 'Magnético', keyring: 'Personal y mascotas'}
+const icons: Record<string, string> = {tracker: '📡', sticker: '🏷️', magnet: '🧲', keyring: '🔑'}
+const cover = p.images?.[0]
+---
+
+<a class="pc rv" href={`/productos/${p.slug}`} data-cat={p.category}>
+  <div class="im">
+    {cover ? <img src={img(cover, 640, 480)} alt={cover.alt || p.name} loading="lazy" width="640" height="480" /> : <span class="ph">{icons[p.category] || '📦'}</span>}
+  </div>
+  <div class="bd">
+    <span class="cat">{cats[p.category] || 'Producto'}</span>
+    <h3>{p.name}</h3>
+    {p.tagline && <p>{p.tagline}</p>}
+    <span class="go">Ver detalles →</span>
+  </div>
+</a>
