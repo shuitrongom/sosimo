@@ -31,6 +31,7 @@ docs.push({
   ]),
   chatbotEnabled: true,
   chatbotName: 'Asistente SOSIMO®',
+  chatbotTeaser: '¡Hola! Soy SOSIMO, ¿te ayudo?',
   chatbotWelcome:
     'Hola, soy el asistente de SOSIMO®. Pregúntame sobre nuestros dispositivos, industrias o cómo agendar una Discovery Session.',
   chatbotFallback:

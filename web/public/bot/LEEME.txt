@@ -1,0 +1,9 @@
+Guarda aquí la mascota del chatbot con este nombre exacto:
+
+    sosimo-bot.png
+
+PNG con fondo transparente (la versión sin borde blanco se ve mejor sobre el fondo oscuro).
+Recomendado: unos 400 x 400 px y menos de 150 KB (comprímela en https://tinypng.com).
+
+El cliente también puede cambiarla desde el panel:
+Datos del sitio → Chatbot → Imagen del asistente.

@@ -1,7 +1,7 @@
 // Chatbot de preguntas y respuestas. Funciona sin servidor y sin costo por uso:
 // busca la pregunta más parecida entre las que el cliente cargó en el panel.
-type Faq = {q: string; a: string; k: string[]}
-type Data = {name: string; welcome: string; fallback: string; wa: string; faqs: Faq[]}
+type Faq = { q: string; a: string; k: string[] }
+type Data = { name: string; welcome: string; fallback: string; wa: string; avatar: string; faqs: Faq[] }
 
 const raw = document.getElementById('chat-data')?.textContent
 const panel = document.querySelector<HTMLElement>('[data-chat]')
@@ -44,7 +44,7 @@ if (raw && panel) {
           if (e.q.has(w)) s += 2.5
           if (e.a.has(w)) s += 0.6
         }
-        return {f: e.f, score: s / Math.sqrt(t.length)}
+        return { f: e.f, score: s / Math.sqrt(t.length) }
       })
       .filter((r) => r.score > 0)
       .sort((a, b) => b.score - a.score)
@@ -55,9 +55,20 @@ if (raw && panel) {
     const d = document.createElement('div')
     d.className = `msg ${who} ${cls}`.trim()
     d.textContent = text // textContent: nunca interpreta HTML
-    box.appendChild(d)
+    let node: HTMLElement = d
+    if (who === 'bot' && data.avatar) {
+      // La mascota aparece junto a cada respuesta del asistente
+      node = document.createElement('div')
+      node.className = 'msg-row'
+      const a = document.createElement('img')
+      a.src = data.avatar
+      a.alt = ''
+      a.onerror = () => a.remove()
+      node.append(a, d)
+    }
+    box.appendChild(node)
     box.scrollTop = box.scrollHeight
-    return d
+    return node
   }
   const action = (label: string, href: string, extra = '') => {
     const a = document.createElement('a')
@@ -88,7 +99,7 @@ if (raw && panel) {
     const typing = add('Escribiendo…', 'bot', 'typing')
     setTimeout(() => {
       typing.remove()
-      const res = direct ? [{f: direct, score: 99}] : search(text)
+      const res = direct ? [{ f: direct, score: 99 }] : search(text)
       if (res.length && res[0].score >= 2) {
         add(res[0].f.a, 'bot')
         const rel = res.slice(1, 4).map((r) => r.f).filter((f) => f !== res[0].f)
@@ -103,7 +114,24 @@ if (raw && panel) {
     }, 450)
   }
 
+  // Globito de saludo: aparece a los 4 s, una vez por visita, y se va solo a los 12 s
+  const hi = document.querySelector<HTMLElement>('[data-chat-hi]')
+  const hideHi = () => hi && (hi.hidden = true)
+  if (hi && !sessionStorage.getItem('sosimo-hi')) {
+    setTimeout(() => {
+      if (started) return
+      hi.hidden = false
+      sessionStorage.setItem('sosimo-hi', '1')
+      setTimeout(hideHi, 12000)
+    }, 4000)
+    hi.addEventListener('click', (e) => {
+      hideHi()
+      if (!(e.target as HTMLElement).closest('[data-chat-hi-close]')) open()
+    })
+  }
+
   function open() {
+    hideHi()
     panel!.classList.add('open')
     fab.setAttribute('aria-expanded', 'true')
     fab.querySelector('.badge')?.remove()

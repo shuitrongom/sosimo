@@ -1,12 +1,16 @@
 ---
-import {getSettings, getFaqs, waLink} from '../lib/sanity'
+import {getSettings, getFaqs, waLink, img} from '../lib/sanity'
 const [s, faqs] = await Promise.all([getSettings(), getFaqs()])
 const enabled = s?.chatbotEnabled !== false && faqs.length > 0
+// Mascota: la que suba el cliente en el panel o, si no hay, la incluida en /public/bot/
+const avatar = s?.chatbotAvatar?.asset ? img(s.chatbotAvatar, 320) : '/bot/sosimo-bot.png'
+const teaser = s?.chatbotTeaser || '¡Hola! Soy SOSIMO, ¿te ayudo?'
 const data = {
   name: s?.chatbotName || 'Asistente SOSIMO®',
   welcome: s?.chatbotWelcome || 'Hola, ¿en qué te puedo ayudar?',
   fallback: s?.chatbotFallback || 'No tengo una respuesta exacta para eso, pero un asesor puede ayudarte.',
   wa: waLink(s?.mainWhatsapp),
+  avatar,
   faqs: faqs.map((f: any) => ({q: f.question, a: f.answer, k: f.keywords || []})),
 }
 const json = JSON.stringify(data).replace(/</g, '\\u003c')
@@ -15,13 +19,18 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c')
 {
   enabled && (
     <>
-      <button class="chat-fab" type="button" aria-label="Abrir chat de ayuda" aria-expanded="false" data-chat-open>
-        💬<span class="badge"></span>
+      <div class="chat-hi" data-chat-hi hidden>
+        <button type="button" class="chat-hi-x" aria-label="Cerrar saludo" data-chat-hi-close>✕</button>
+        <span data-chat-open-text>{teaser}</span>
+      </div>
+      <button class="chat-fab" type="button" aria-label="Abrir chat con el asistente SOSIMO" aria-expanded="false" data-chat-open>
+        <img src={avatar} alt="" width="96" height="96" decoding="async" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'chat-fab-emoji',textContent:'💬'}))" />
+        <span class="badge"></span>
       </button>
       <section class="chat" role="dialog" aria-label={data.name} data-chat>
         <div class="chat-h">
-          <div class="av">🤖</div>
-          <div><b>{data.name}</b><small>Respuestas al instante</small></div>
+          <div class="av"><img src={avatar} alt="" width="44" height="44" onerror="this.remove()" /></div>
+          <div><b>{data.name}</b><small><i class="on-dot"></i>En línea · Respuestas al instante</small></div>
           <button type="button" aria-label="Cerrar chat" data-chat-close>✕</button>
         </div>
         <div class="chat-m" data-chat-msgs aria-live="polite" />

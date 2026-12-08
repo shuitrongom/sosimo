@@ -117,9 +117,20 @@ npm run deploy
 
 ## Paso 6 · Conectar el dominio
 
-Cloudflare → el proyecto de Pages → **Custom domains** → **Set up a custom domain** → `www.sosimosm.com`, y repite con `sosimosm.com`. Como el dominio ya está en Cloudflare, los DNS se configuran solos.
+> **Hoy el dominio está registrado en Squarespace y sus DNS también están ahí** (nameservers `nsd1–4.squarespacedns.com`). No hace falta tocar el dominio para probar: el sitio funciona en `https://sosimo.pages.dev`.
 
-> **Cuidado:** si `sosimosm.com` ya tiene correo (registros MX) o algún sitio funcionando, **no borres esos registros**. Solo se agregan los de `www` y la raíz. Revisa la pestaña DNS antes y después.
+**Antes de cambiar nada:** en Squarespace → Domains → sosimosm.com → DNS, anota (o captura) **todos** los registros, en especial los **MX y TXT del correo** (`@sosimosm.com`). Si se pierden, dejan de llegar los correos. Confirma también con el cliente si el sitio actual de Squarespace tiene un plan pagado que deban cancelar.
+
+**Opción A (recomendada): mover solo los DNS a Cloudflare.** El dominio se sigue pagando en Squarespace.
+1. Cloudflare → **Add a domain** → `sosimosm.com` → plan Free. Revisa que copie todos los registros (compáralos con tu captura; agrega los que falten).
+2. Squarespace → Domains → sosimosm.com → **Nameservers** → usar personalizados → pon los 2 que te da Cloudflare.
+3. Cuando Cloudflare diga *Active* (minutos a horas): Pages → proyecto → **Custom domains** → agrega `www.sosimosm.com` y `sosimosm.com`.
+4. Redirección de la raíz a `www`: Cloudflare → **Rules** → **Redirect Rules** → *Redirect from root to www*.
+
+**Opción B: dejar los DNS en Squarespace.**
+1. Pages → **Custom domains** → `www.sosimosm.com` → Cloudflare te muestra el CNAME a crear.
+2. Squarespace → DNS → cambia el registro `www` a **CNAME** → `sosimo.pages.dev` (borra el CNAME a `ext-sq.squarespace.com`).
+3. La raíz `sosimosm.com` no puede apuntar directo a Pages: configura en Squarespace una redirección de `sosimosm.com` a `https://www.sosimosm.com`.
 
 Redirección de `sosimosm.com` a `www`: Cloudflare → **Rules** → **Redirect Rules** → *Redirect from root to www*.
 

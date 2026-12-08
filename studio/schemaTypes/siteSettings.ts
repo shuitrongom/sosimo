@@ -60,6 +60,8 @@ export const siteSettings = defineType({
     }),
 
     f('chatbotEnabled', 'Activar el chatbot', 'boolean', 'Si lo apagas, el globito de chat desaparece del sitio.', { group: 'chat', initialValue: true }),
+    f('chatbotAvatar', 'Imagen del asistente (mascota)', 'image', 'PNG con fondo transparente, cuadrado o casi cuadrado, mínimo 400 px. Si lo dejas vacío se usa la mascota SOSIMO incluida en el sitio.', {group: 'chat'}),
+    f('chatbotTeaser', 'Globito de saludo junto a la mascota', 'string', 'Aparece unos segundos después de abrir la página. Ejemplo: ¡Hola! Soy SOSIMO, ¿te ayudo?', {group: 'chat'}),
     f('chatbotName', 'Nombre del asistente', 'string', 'Ejemplo: Asistente SOSIMO®', { group: 'chat' }),
     f('chatbotWelcome', 'Mensaje de bienvenida', 'text', 'Lo primero que dice el asistente al abrir el chat.', { group: 'chat', rows: 3 }),
     f('chatbotFallback', 'Mensaje cuando no sabe responder', 'text', 'Se muestra si la pregunta no se parece a ninguna de las que cargaste en «Preguntas y respuestas».', { group: 'chat', rows: 3 }),
