@@ -127,6 +127,7 @@ function openVideo(src: string, title: string) {
   mt.textContent = title
   const html = src ? embed(src) : ''
   mv.innerHTML = html || '<div class="soon"><b>Video próximamente</b>Este video todavía no se ha cargado.</div>'
+  modal.classList.toggle('vert', /shorts\//.test(src)) // YouTube Shorts: ventana vertical
   modal.classList.add('open')
   $<HTMLButtonElement>('.mx', modal)?.focus()
 }
@@ -155,6 +156,38 @@ if (bg?.dataset.src && !matchMedia('(prefers-reduced-motion: reduce)').matches) 
   }
     ; ('requestIdleCallback' in window ? (window as any).requestIdleCallback(go) : setTimeout(go, 800))
 }
+
+/* Video principal: arranca solo y en silencio cuando aparece en pantalla (como un banner) */
+$$('[data-autoplay]').forEach((frame) => {
+  const info = JSON.parse(frame.dataset.autoplay || '{}')
+  const io2 = new IntersectionObserver((es, o) => {
+    if (!es[0].isIntersecting) return
+    o.disconnect()
+    let el: HTMLElement
+    if (info.kind === 'youtube') {
+      const f = document.createElement('iframe')
+      f.src = `https://www.youtube-nocookie.com/embed/${info.id}?autoplay=1&mute=1&loop=1&playlist=${info.id}&controls=0&rel=0&playsinline=1&modestbranding=1`
+      f.allow = 'autoplay; encrypted-media; picture-in-picture'
+      f.title = 'Video'
+      el = f
+    } else if (info.kind === 'vimeo') {
+      const f = document.createElement('iframe')
+      f.src = `https://player.vimeo.com/video/${info.id}?autoplay=1&muted=1&loop=1&background=1`
+      f.allow = 'autoplay; fullscreen'
+      f.title = 'Video'
+      el = f
+    } else {
+      const v = document.createElement('video')
+      Object.assign(v, { src: info.src, muted: true, loop: true, autoplay: true, playsInline: true })
+      v.play().catch(() => { })
+      el = v
+    }
+    el.className = 'cinema-media'
+    frame.prepend(el)
+    setTimeout(() => frame.classList.add('on'), 600)
+  }, { rootMargin: '200px' })
+  io2.observe(frame)
+})
 
 /* ═════════ Capa "wow" ═════════ */
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -254,12 +287,13 @@ $$('[data-dash-wrap]').forEach((wrap) => {
   // Alertas que van llegando
   const feed = $('[data-alerts]', wrap)
   const ALERTS: [string, string, string, boolean][] = [
-    ['🚪', 'Apertura detectada', 'Unidad MX-18 · Querétaro', true],
-    ['📍', 'Entrada a geocerca', 'CEDIS Monterrey', false],
-    ['🌡️', 'Temperatura en rango', 'Lote pharma 4.2 °C', false],
-    ['📡', 'Inhibidor de señal', 'Ruta 57 · km 132', true],
-    ['✅', 'Entrega confirmada', 'Tienda 204 · Guadalajara', false],
-    ['📈', 'Impacto registrado', '2.1 g · Pallet 7', true],
+    // Tipos de alerta descritos en la presentación de SOSIMO® (sin datos de clientes reales)
+    ['💡', 'Apertura no autorizada', 'Puerta o contenedor', true],
+    ['📍', 'Geocerca', 'Entrada o salida de zona', false],
+    ['🌡️', 'Temperatura fuera de umbral', 'Cadena de frío', true],
+    ['🛡️', 'Jammer detectado', 'Inhibidor de señal activo', true],
+    ['🧭', 'Desvío de ruta', 'Seguimiento en tiempo real', false],
+    ['📈', 'Movimiento brusco', 'Acelerómetro de 3 ejes', true],
   ]
   let ai = 0
   const pushAlert = () => {

@@ -12,7 +12,8 @@ export async function getStaticPaths() {
 const {p} = Astro.props
 const [all, s] = await Promise.all([getProducts(), getSettings()])
 const related = all.filter((x: any) => x.slug !== p.slug).slice(0, 3)
-const has3d = !!p.modelUrl || (p.hotspots || []).length > 0 || !(p.images || []).length
+// Todos los productos se muestran en 3D; las fotos van debajo como galería
+const has3d = true
 const wa = waLink(s?.mainWhatsapp, `Hola, quiero cotizar: ${p.name}`)
 const imgs = p.images || []
 const url = new URL(`/productos/${p.slug}`, Astro.site).href

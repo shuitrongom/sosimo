@@ -114,12 +114,12 @@ docs.push({
   platformText:
     'Personaliza y administra tu operación logística. Crea automatizaciones y obtén reportes configurables mediante nuestra plataforma web, app (iOS y Android), WebApp y Agente de IA. Recibe todas tus notificaciones en un solo lugar.',
   platformFeatures: withKeys([
-    card('📦', 'Gestiona tus activos', 'Distribución de terminales, estadísticas de alertas y estado de cada dispositivo.'),
-    card('📍', 'Ubicación en vivo', 'Trayectoria, paradas y posición de cada activo en el mapa en tiempo real.'),
-    card('🛡️', 'Geocercas', 'Crea zonas para mantener tus activos en un solo lugar y recibir alertas de entrada y salida.'),
-    card('📈', 'Reportes de temperatura y humedad', 'Gráficas históricas y evidencia descargable para auditorías.'),
-    card('🔔', 'App para alertas', 'CargoVIU para iOS y Android: notificaciones al instante donde estés.'),
-    card('🤖', 'Agente de IA', 'Pregunta en lenguaje natural y obtén información accionable de tu operación.'),
+    card('📦', 'Gestiona tus activos', 'Administra todos tus dispositivos y activos desde la plataforma web.'),
+    card('📍', 'Mantén la ubicación de tus activos', 'Conoce en todo momento la ubicación y el estado de tus activos.'),
+    card('🛡️', 'Crea geocercas', 'Mantén en un solo lugar tus activos.'),
+    card('📈', 'Genera tus reportes', 'Reportes de temperatura y humedad configurables.'),
+    card('🔔', 'Una app para cuidar tus activos', 'App CargoVIU (iOS y Android) para recibir alertas y todas tus notificaciones en un solo lugar.'),
+    card('🤖', 'Agente de IA', 'Inteligencia impulsada por IA que visualiza consultas en la nube y convierte datos logísticos en información accionable.'),
   ]),
   platformMetrics: withKeys([
     spec('Batería', '51 %'),
@@ -206,6 +206,7 @@ product('sosimo-sticker-plus', {
 })
 
 product('sosimo-sticker', {
+  previewShape: 'stickerflex',
   name: 'SOSIMO Sticker',
   category: 'sticker',
   tagline: 'Etiqueta ultra flexible',
@@ -345,9 +346,7 @@ industry('cross-border-usmca', {
 // Tarjetas destacadas y cifras por industria (presentación comercial)
 const extra = {
   'industry-manufactura-alto-valor': { highlight: { icon: '🛡️', title: 'Protección máxima de carga', text: 'Seguridad y trazabilidad verificada durante todo el traslado.' } },
-  'industry-alimentos-perecederos': { highlight: { icon: '🌡️', title: 'Cadena de frío bajo control', text: 'Actúa antes de que el producto salga del rango crítico.' } },
   'industry-cadena-de-frio-farmaceutica': {
-    highlight: { icon: '💊', title: 'Custodia auditada grado a grado', text: 'Evidencia completa para calidad, auditoría y cumplimiento normativo.' },
     stats: withKeys([
       { _type: 'stat', value: 95, suffix: '%', label: 'Reducción de excursiones de temperatura' },
       { _type: 'stat', value: 92, suffix: '%', label: 'Disminución de incidentes de robo' },
@@ -356,7 +355,6 @@ const extra = {
   },
   'industry-operadores-logisticos-3pl': { highlight: { icon: '🏬', title: 'Visibilidad como servicio', text: 'Añade valor y retención a tu cartera logística con tecnología de punta.' } },
   'industry-retail-distribucion': { highlight: { icon: '📦', title: 'Entregas a tiempo y completas', text: 'Acelera los índices OTIF reduciendo tiempos de espera y aclaración de mercancías.' } },
-  'industry-cross-border-usmca': { highlight: { icon: '🛃', title: 'Control total en aduana y carretera', text: 'Evidencia en tiempo real para cada cruce fronterizo.' } },
 }
 for (const d of docs) if (extra[d._id]) Object.assign(d, extra[d._id])
 
@@ -387,5 +385,10 @@ faq(13, '¿Cómo contacto a un asesor?', 'Puedes hablar con Víctor Luna (55 388
 
 const here = dirname(fileURLToPath(import.meta.url))
 const out = join(here, 'seed.ndjson')
-writeFileSync(out, docs.map((d) => JSON.stringify(d)).join('\n') + '\n', 'utf8')
-console.log(`✔ ${docs.length} documentos escritos en ${out}`)
+// Uso parcial: node seed/build-seed.mjs --solo homePage,industry-
+// (solo escribe los documentos cuyo _id empiece con esos prefijos; así no se pisan cambios del cliente)
+const soloArg = process.argv.find((a) => a.startsWith('--solo='))
+const prefixes = soloArg ? soloArg.slice(7).split(',').filter(Boolean) : null
+const selected = prefixes ? docs.filter((d) => prefixes.some((p) => d._id.startsWith(p))) : docs
+writeFileSync(out, selected.map((d) => JSON.stringify(d)).join('\n') + '\n', 'utf8')
+console.log(`✔ ${selected.length} documentos escritos en ${out}`)

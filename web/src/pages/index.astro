@@ -1,21 +1,37 @@
 ---
 import Base from '../layouts/Base.astro'
+import QRCode from 'qrcode'
 import ProductViewer from '../components/ProductViewer.astro'
 import ProductCard from '../components/ProductCard.astro'
 import ContactForm from '../components/ContactForm.astro'
-import {getHome, getSettings, getProducts, getIndustries, getVideos, getFaqs, img, waLink} from '../lib/sanity'
+import {getHome, getSettings, getProducts, getIndustries, getVideos, getFaqs, img, waLink, videoInfo} from '../lib/sanity'
 
 const [h, s, products, industries, videos, faqs] = await Promise.all([getHome(), getSettings(), getProducts(), getIndustries(), getVideos(), getFaqs()])
 if (!h) throw new Error('No existe el documento «Página de inicio» en Sanity. Ejecuta en la carpeta studio: npm run seed')
 
 const viewerProduct = products.find((p: any) => p._id === h.featuredId) ?? products[0]
 const homeProducts = products.filter((p: any) => p.featured !== false).slice(0, 6)
-const homeVideos = videos.filter((v: any) => v.showOnHome !== false).slice(0, 5)
+// Solo se muestran videos que ya tienen enlace o archivo (nada de "Próximamente")
+const homeVideos = videos
+  .filter((v: any) => v.showOnHome !== false && v.src)
+  .map((v: any) => ({...v, info: videoInfo(v.src)}))
+  .filter((v: any) => v.info)
+const mainVideo = homeVideos[0]
+const restVideos = homeVideos.slice(1, 7)
 const link = (c?: {link?: string}) => c?.link || '#'
 // El título de portada se anima palabra por palabra
 const words = (t?: string) => (t || '').split(/\s+/).filter(Boolean)
 const w1 = words(h.heroTitleBefore)
 const w2 = words(h.heroTitleHighlight)
+// Códigos QR (como en la presentación): abren el WhatsApp de cada asesor
+const contactsQr = await Promise.all(
+  (s?.contacts || []).map(async (c: any) => ({
+    ...c,
+    qr: c.whatsapp
+      ? await QRCode.toString(waLink(c.whatsapp, 'Hola, me gustaría agendar una Discovery Session con SOSIMO®.'), {type: 'svg', margin: 1, color: {dark: '#060a13', light: '#ffffff'}})
+      : '',
+  })),
+)
 const botImg = s?.chatbotAvatar?.asset ? img(s.chatbotAvatar, 120) : '/bot/sosimo-bot.png'
 const wa = waLink(s?.mainWhatsapp, 'Hola, me gustaría agendar una Discovery Session con SOSIMO®.')
 
@@ -67,13 +83,13 @@ const ogImage = h.seo?.ogImage ? img(h.seo.ogImage, 1200, 630) : undefined
       {(h.heroTags || []).length > 0 && <div class="tags">{h.heroTags.map((t: string) => <span>{t}</span>)}</div>}
     </div>
     <div class="ship" aria-hidden="true">
-      <div class="ship-h"><span>Envío #SM-2291 · simulación</span><span class="live">En vivo</span></div>
-      <div class="ship-r"><span>Toluca</span><i></i><span>Monterrey</span></div>
+      <div class="ship-h"><span>Monitoreo de embarque · ejemplo</span><span class="live">En vivo</span></div>
+      <div class="ship-r"><span>CDMX</span><i></i><span>Destino</span></div>
       <div class="ship-track"><b></b></div>
       <div class="ship-g">
-        <div>Temperatura<b data-ship-temp>4.2 °C</b></div>
-        <div>Humedad<b data-ship-hum>65 %</b></div>
-        <div>Llegada<b data-ship-eta>5 h 12 m</b></div>
+        <div>Temperatura<b data-ship-temp>+4.2 °C</b></div>
+        <div>Humedad<b data-ship-hum>65 % HR</b></div>
+        <div>Ubicación<b>GPS activo</b></div>
       </div>
     </div>
     <div class="scroll"><i></i>Desliza</div>
@@ -83,6 +99,25 @@ const ogImage = h.seo?.ogImage ? img(h.seo.ogImage, 1200, 630) : undefined
     <div class="mq" aria-hidden="true">
       <div>{[...industries, ...industries].map((i: any) => <span>{i.name}</span>)}</div>
     </div>
+  )}
+
+  <!-- ═════════ VIDEO PRINCIPAL (se reproduce solo, en silencio, como banner) ═════════ -->
+  {mainVideo && (
+    <section class={`cinema${mainVideo.info.vertical ? ' vert' : ''}`} id="videos">
+      <div class="wrap cinema-in">
+        <div class="cinema-txt rv">
+          <div class="lab">Videos</div>
+          <h2 class="h2">{h.videosTitle}</h2>
+          {h.videosText && <p class="sub">{h.videosText}</p>}
+          <p class="cinema-now"><span class="live">Reproduciendo</span> {mainVideo.title}</p>
+          <div class="btns"><button class="btn p" type="button" data-video-src={mainVideo.src} data-video-title={mainVideo.title}><span class="pl"></span>Ver con sonido</button></div>
+        </div>
+        <div class="cinema-frame rv" data-autoplay={JSON.stringify(mainVideo.info)}>
+          {mainVideo.info.thumb && <img src={mainVideo.info.thumb} alt="" loading="lazy" />}
+          <div class="cinema-hud" aria-hidden="true"><span>● REC</span><span>{mainVideo.title}</span></div>
+        </div>
+      </div>
+    </section>
   )}
 
   <!-- ═════════ PRESENTACIÓN ═════════ -->
@@ -197,13 +232,13 @@ const ogImage = h.seo?.ogImage ? img(h.seo.ogImage, 1200, 630) : undefined
                   <circle r="9" fill="#38bdf8"><animateMotion dur="9s" repeatCount="indefinite" rotate="auto"><mpath href="#route" /></animateMotion></circle>
                   <circle r="20" fill="rgba(56,189,248,.22)"><animateMotion dur="9s" repeatCount="indefinite"><mpath href="#route" /></animateMotion><animate attributeName="r" values="10;24;10" dur="1.8s" repeatCount="indefinite" /></circle>
                 </svg>
-                <div class="lbl" style="left:4%;bottom:12%">Origen · <b>Toluca</b></div>
-                <div class="lbl" style="right:6%;top:10%">Destino · <b>Monterrey</b></div>
-                <div class="lbl" style="left:48%;top:30%">Geocerca · <b>CEDIS</b></div>
+                <div class="lbl" style="left:4%;bottom:12%">Origen · <b>CDMX</b></div>
+                <div class="lbl" style="right:6%;top:10%"><b>Destino</b></div>
+                <div class="lbl" style="left:48%;top:30%"><b>Geocerca</b></div>
               </div>
               <div class="dash-r">
                 <div class="dcard">
-                  <h5><span>Unidad SM-2291</span><span class="live">Activo</span></h5>
+                  <h5><span>Dispositivo</span><span class="live">Activo</span></h5>
                   {(h.platformMetrics || []).map((m: any) => <div class="metric"><span>{m.label}</span><b data-metric>{m.value}</b></div>)}
                 </div>
                 <div class="dcard chart">
@@ -223,8 +258,8 @@ const ogImage = h.seo?.ogImage ? img(h.seo.ogImage, 1200, 630) : undefined
             <div class="notch"></div>
             <div class="scr">
               <div class="app"><img src={botImg} alt="" width="26" height="26" />CargoVIU</div>
-              <div class="push"><b>🔔 Apertura detectada</b>Unidad MX-18 · hace 1 min</div>
-              <div class="push p2"><b>✅ Entrega confirmada</b>Tienda 204 · Guadalajara</div>
+              <div class="push"><b>🔔 Alerta inmediata</b>Apertura no autorizada de puerta o contenedor</div>
+              <div class="push p2"><b>📍 Desvío de ruta</b>Seguimiento en tiempo real</div>
               <div class="gauge"><b data-ship-temp>4.2 °C</b><span>Temperatura del lote</span></div>
             </div>
           </div>
@@ -292,16 +327,16 @@ const ogImage = h.seo?.ogImage ? img(h.seo.ogImage, 1200, 630) : undefined
   )}
 
   <!-- ═════════ VIDEOS ═════════ -->
-  {homeVideos.length > 0 && (
-    <section class="s" id="videos">
+  {restVideos.length > 0 && (
+    <section class="s" id="mas-videos">
       <div class="wrap">
-        <div class="lab rv">Videos</div>
-        <h2 class="h2 rv">{h.videosTitle}</h2>
-        {h.videosText && <p class="sub rv">{h.videosText}</p>}
-        <div class="vids">
-          {homeVideos.map((v: any, i: number) => (
-            <button class={`vid rv${i === 0 ? ' big' : ''}${v.src ? '' : ' soon'}`} type="button" data-video-src={v.src || ''} data-video-title={v.title}>
-              <div><div class="vp"></div><b>{v.title}</b><span>{v.src ? v.description : 'Próximamente'}</span></div>
+        <div class="lab rv">Más videos</div>
+        <h2 class="h2 rv">Conoce cada detalle.</h2>
+        <div class="vgrid">
+          {restVideos.map((v: any) => (
+            <button class={`vcard rv${v.info.vertical ? ' tall' : ''}`} type="button" data-video-src={v.src} data-video-title={v.title}>
+              {v.info.thumb ? <img src={v.info.thumb} alt="" loading="lazy" /> : <span class="vbg"></span>}
+              <span class="vov"><span class="vp"></span><b>{v.title}</b>{v.description && <span>{v.description}</span>}</span>
             </button>
           ))}
         </div>
@@ -348,13 +383,17 @@ const ogImage = h.seo?.ogImage ? img(h.seo.ogImage, 1200, 630) : undefined
         <h2>{h.ctaTitle}</h2>
         {h.ctaText && <p class="lead">{h.ctaText}</p>}
         <div class="contacts">
-          {(s?.contacts || []).map((c: any) => (
-            <div class="ct">
+          {contactsQr.map((c: any) => (
+            <div class="ct ctq">
+              {c.qr && <div class="qr" set:html={c.qr} title={`Escanea para escribir a ${c.name} por WhatsApp`} />}
+              <div>
               <b>{c.name}</b>
               {c.role && <span>{c.role}<br /></span>}
               {c.email && <a href={`mailto:${c.email}`}>{c.email}</a>}<br />
               {c.phone && <a href={`tel:+52${String(c.phone).replace(/\D/g, '')}`}>{c.phone}</a>}
               {c.whatsapp && <span> · <a href={waLink(c.whatsapp, 'Hola, me gustaría agendar una Discovery Session.')} target="_blank" rel="noopener">WhatsApp</a></span>}
+              {c.qr && <small class="qr-t">Escanea el código QR</small>}
+              </div>
             </div>
           ))}
         </div>

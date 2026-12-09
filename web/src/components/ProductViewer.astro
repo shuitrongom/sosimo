@@ -10,7 +10,7 @@ const hasModel = !!product?.modelUrl
   class="viewer"
   data-viewer
   data-model={product?.modelUrl || ''}
-  data-preset={product?.category || 'tracker'}
+  data-preset={product?.previewShape || product?.category || 'tracker'}
   data-rotx={product?.modelRotationX || 0}
   data-roty={product?.modelRotationY || 0}
   data-hotspots={JSON.stringify(hs)}

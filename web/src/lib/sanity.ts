@@ -25,9 +25,21 @@ export function img(source: any, w = 1200, h?: number): string {
 }
 
 // Cada consulta se hace una sola vez por compilación aunque varias páginas la pidan.
+// En desarrollo (npm run dev) se consulta siempre, para ver al instante lo que se publica en el panel.
 const memo = <T>(fn: () => Promise<T>) => {
   let p: Promise<T> | undefined
-  return () => (p ??= fn())
+  return () => (import.meta.env.DEV ? fn() : (p ??= fn()))
+}
+
+/** Datos de un video: YouTube, Vimeo o MP4. Devuelve id, si es vertical (Shorts) y la miniatura. */
+export function videoInfo(src?: string) {
+  if (!src) return null
+  let m: RegExpMatchArray | null
+  if ((m = src.match(/(?:youtu\.be\/|[?&]v=|embed\/|shorts\/)([\w-]{11})/)))
+    return { kind: 'youtube', id: m[1], vertical: /shorts\//.test(src), thumb: `https://i.ytimg.com/vi/${m[1]}/hqdefault.jpg`, src }
+  if ((m = src.match(/vimeo\.com\/(?:video\/)?(\d+)/))) return { kind: 'vimeo', id: m[1], vertical: false, thumb: '', src }
+  if (/^https:\/\//i.test(src)) return { kind: 'file', id: '', vertical: false, thumb: '', src }
+  return null
 }
 
 const mediaSrc = (field: string) => `select(${field}.sourceType == "file" => ${field}.file.asset->url, ${field}.url)`

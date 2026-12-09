@@ -4,16 +4,48 @@ const {p} = Astro.props
 const cats: Record<string, string> = {tracker: 'Dispositivo multisensor', sticker: 'Etiqueta adhesiva', magnet: 'Magnético', keyring: 'Personal y mascotas'}
 const icons: Record<string, string> = {tracker: '📡', sticker: '🏷️', magnet: '🧲', keyring: '🔑'}
 const cover = p.images?.[0]
+const preset = p.previewShape || p.category || 'tracker'
 ---
 
 <a class="pc rv" href={`/productos/${p.slug}`} data-cat={p.category}>
   <div class="im">
-    {cover ? <img src={img(cover, 640, 480)} alt={cover.alt || p.name} loading="lazy" width="640" height="480" /> : <span class="ph">{icons[p.category] || '📦'}</span>}
+    {
+      cover ? (
+        <img src={img(cover, 640, 480)} alt={cover.alt || p.name} loading="lazy" width="640" height="480" />
+      ) : (
+        <>
+          <img data-3d-thumb data-preset={preset} alt={`${p.name} (vista 3D ilustrativa)`} width="640" height="480" hidden class="r3d" />
+          <span class="ph">{icons[p.category] || '📦'}</span>
+        </>
+      )
+    }
+    <span class="b3d">3D</span>
   </div>
   <div class="bd">
     <span class="cat">{cats[p.category] || 'Producto'}</span>
     <h3>{p.name}</h3>
     {p.tagline && <p>{p.tagline}</p>}
-    <span class="go">Ver detalles →</span>
+    <span class="go">Ver en 3D y detalles →</span>
   </div>
 </a>
+
+<script>
+  // Las miniaturas 3D se dibujan cuando las tarjetas están por aparecer en pantalla
+  const pending = Array.from(document.querySelectorAll<HTMLImageElement>('img[data-3d-thumb]'))
+  if (pending.length) {
+    const io = new IntersectionObserver(
+      async (es) => {
+        if (!es.some((e) => e.isIntersecting)) return
+        io.disconnect()
+        try {
+          const {renderThumbs} = await import('../scripts/thumbs')
+          renderThumbs(pending)
+        } catch (e) {
+          console.warn('Miniaturas 3D no disponibles', e)
+        }
+      },
+      {rootMargin: '400px'},
+    )
+    pending.forEach((el) => io.observe(el))
+  }
+</script>
