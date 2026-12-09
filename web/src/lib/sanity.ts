@@ -1,14 +1,10 @@
-import {createClient} from '@sanity/client'
+import { createClient } from '@sanity/client'
 import imageUrlBuilder from '@sanity/image-url'
 
-const projectId = import.meta.env.PUBLIC_SANITY_PROJECT_ID
+// El Project ID no es secreto (se ve en el navegador). Se puede cambiar con la variable PUBLIC_SANITY_PROJECT_ID.
+const envId = import.meta.env.PUBLIC_SANITY_PROJECT_ID
+const projectId = envId && !envId.startsWith('REEMPLAZA') ? envId : '1iy9lon0'
 const dataset = import.meta.env.PUBLIC_SANITY_DATASET || 'production'
-
-if (!projectId || projectId.startsWith('REEMPLAZA')) {
-  throw new Error(
-    'Falta PUBLIC_SANITY_PROJECT_ID. Copia web/.env.example como web/.env y escribe el Project ID de Sanity.',
-  )
-}
 
 export const client = createClient({
   projectId,
@@ -18,7 +14,7 @@ export const client = createClient({
   perspective: 'published',
 })
 
-const builder = imageUrlBuilder({projectId, dataset})
+const builder = imageUrlBuilder({ projectId, dataset })
 
 /** URL optimizada de una imagen de Sanity (formato moderno, calidad 80). */
 export function img(source: any, w = 1200, h?: number): string {
