@@ -19,12 +19,13 @@ const name = s?.companyName || 'SOSIMO®'
     </a>
     <button class="burger" type="button" aria-label="Abrir menú" aria-expanded="false" data-menu>☰</button>
     <nav class="nav" id="nav" aria-label="Principal">
-      <a href="/productos">Productos</a>
-      <a href="/#plataforma">Plataforma</a>
-      <a href="/#funciona">Cómo funciona</a>
-      <a href="/#industrias">Industrias</a>
-      <a href="/#videos">Videos</a>
-      {posts.length > 0 && <a href="/blog">Blog</a>}
+      <a href="/" data-nav="inicio" class="nav-home"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 9.5V20h13V9.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>Inicio</a>
+      <a href="/productos" data-nav="productos">Productos</a>
+      <a href="/#plataforma" data-nav="plataforma">Plataforma</a>
+      <a href="/#funciona" data-nav="funciona">Cómo funciona</a>
+      <a href="/#industrias" data-nav="industrias">Industrias</a>
+      <a href="/#videos" data-nav="videos">Videos</a>
+      {posts.length > 0 && <a href="/blog" data-nav="blog">Blog</a>}
       <a class="nav-cta" href="/#contacto">Agenda una sesión</a>
     </nav>
   </div>

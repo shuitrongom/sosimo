@@ -4,7 +4,9 @@ const [s, faqs] = await Promise.all([getSettings(), getFaqs()])
 const enabled = s?.chatbotEnabled !== false && faqs.length > 0
 // Mascota: la que suba el cliente en el panel o, si no hay, la incluida en /public/bot/
 const avatar = s?.chatbotAvatar?.asset ? img(s.chatbotAvatar, 320) : '/bot/sosimo-bot.png'
-const teaser = s?.chatbotTeaser || '¡Hola! Soy SOSIMO, ¿te ayudo?'
+// Saludo de la mascota (editable en el panel). El texto viejo de ejemplo se actualiza al nuevo.
+const NEW_TEASER = '¡Hola! Soy SOSIMO, ¿en qué puedo apoyarte?'
+const teaser = !s?.chatbotTeaser || s.chatbotTeaser === '¡Hola! Soy SOSIMO, ¿te ayudo?' ? NEW_TEASER : s.chatbotTeaser
 const data = {
   name: s?.chatbotName || 'Asistente SOSIMO®',
   welcome: s?.chatbotWelcome || 'Hola, ¿en qué te puedo ayudar?',
@@ -21,9 +23,13 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c')
     <>
       <div class="chat-hi" data-chat-hi hidden>
         <button type="button" class="chat-hi-x" aria-label="Cerrar saludo" data-chat-hi-close>✕</button>
-        <span data-chat-open-text>{teaser}</span>
+        <span class="sr" data-chat-open-text>{teaser}</span>
+        <span class="chat-hi-t" aria-hidden="true" data-chat-type></span>
+        <span class="chat-hi-go" aria-hidden="true">Toca para platicar →</span>
       </div>
       <button class="chat-fab" type="button" aria-label="Abrir chat con el asistente SOSIMO" aria-expanded="false" data-chat-open>
+        <span class="fab-halo" aria-hidden="true"></span>
+        <span class="fab-spark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
         <img src={avatar} alt="" width="96" height="96" decoding="async" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'chat-fab-emoji',textContent:'💬'}))" />
         <span class="badge"></span>
       </button>

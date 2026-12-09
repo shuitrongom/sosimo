@@ -60,7 +60,7 @@ const ld = [
     <div class="wrap pdetail">
       <div>
         {has3d ? (
-          <ProductViewer product={p} />
+          <ProductViewer product={p} products={all} />
         ) : (
           <div class="gal" data-gallery>
             <div class="main"><img data-main src={img(imgs[0], 1200, 900)} alt={imgs[0].alt || p.name} width="1200" height="900" /></div>

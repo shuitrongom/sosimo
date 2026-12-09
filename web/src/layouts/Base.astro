@@ -2,6 +2,7 @@
 import '@fontsource-variable/inter'
 import '../styles/global.css'
 import '../styles/wow.css'
+import '../styles/v2.css'
 import Header from '../components/Header.astro'
 import Footer from '../components/Footer.astro'
 import Chatbot from '../components/Chatbot.astro'
@@ -47,6 +48,13 @@ const org = {
   })),
 }
 const ld = JSON.stringify([org, ...jsonLd]).replace(/</g, '\\u003c')
+// Navegación rápida: en páginas internas se ofrece "Volver" a la sección de arriba
+const here = (path ?? Astro.url.pathname).replace(/\/+$/, '') || '/'
+const isHome = here === '/'
+const parts = here.split('/').filter(Boolean)
+const parent = parts.length > 1 ? '/' + parts.slice(0, -1).join('/') : '/'
+const parentName: Record<string, string> = {'/productos': 'Productos', '/blog': 'Blog', '/industrias': 'Inicio'}
+const backHref = parent === '/industrias' ? '/#industrias' : parent
 ---
 
 <!doctype html>
@@ -94,11 +102,29 @@ const ld = JSON.stringify([org, ...jsonLd]).replace(/</g, '\\u003c')
     </script>
     <div id="prog" aria-hidden="true"></div>
     <div id="glow" aria-hidden="true"></div>
+    <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
     <a class="skip" href="#main">Saltar al contenido</a>
     <Header />
     <main id="main"><slot /></main>
     <Footer />
     <Chatbot />
+
+    <nav class={`dock${isHome ? ' home' : ' inner'}`} aria-label="Navegación rápida" data-dock>
+      {!isHome && (
+        <a class="dock-b back" href={backHref} data-back>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+          <span>Volver{parentName[parent] && parent !== '/' && <em class="dock-full"> a {parentName[parent]}</em>}</span>
+        </a>
+      )}
+      <a class="dock-b" href="/" data-dock-home>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 9.5V20h13V9.5" /></svg>
+        <span>Inicio</span>
+      </a>
+      <button class="dock-b up" type="button" data-top aria-label="Subir al principio">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" /></svg>
+      </button>
+    </nav>
+    {isHome && <nav class="sdots" aria-label="Secciones de la página" data-sdots></nav>}
 
     <div id="modal" role="dialog" aria-modal="true" aria-label="Reproductor de video">
       <div class="mbox">
@@ -110,6 +136,7 @@ const ld = JSON.stringify([org, ...jsonLd]).replace(/</g, '\\u003c')
 
     <script>
       import '../scripts/ui'
+      import '../scripts/nav'
     </script>
   </body>
 </html>

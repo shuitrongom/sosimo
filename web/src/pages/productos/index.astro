@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro'
 import ProductCard from '../../components/ProductCard.astro'
+import ProductViewer from '../../components/ProductViewer.astro'
 import {getProducts, getSettings} from '../../lib/sanity'
 
 const [products, s] = await Promise.all([getProducts(), getSettings()])
@@ -26,8 +27,18 @@ const ld = {
       <p>Hardware multisensor, etiquetas adhesivas y rastreadores Bluetooth, todos administrados desde una sola plataforma web y app.</p>
     </div>
   </section>
-  <section class="s">
+  {products.length > 0 && (
+    <section class="s showcase">
+      <div class="wrap">
+        <div class="lab rv">Explora en 3D</div>
+        <h2 class="h2 rv">Gira cada producto y cámbialo aquí mismo.</h2>
+        <div class="rv"><ProductViewer product={products[0]} products={products} /></div>
+      </div>
+    </section>
+  )}
+  <section class="s alt">
     <div class="wrap">
+      <div class="lab rv">Catálogo completo</div>
       {products.length === 0 ? (
         <p class="empty">Pronto publicaremos nuestro catálogo.</p>
       ) : (

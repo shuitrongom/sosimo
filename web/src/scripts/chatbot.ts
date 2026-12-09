@@ -114,21 +114,52 @@ if (raw && panel) {
     }, 450)
   }
 
-  // Globito de saludo: aparece a los 4 s, una vez por visita, y se va solo a los 12 s
+  // Saludo animado de la mascota: brinca, saluda y escribe su mensaje letra por letra.
+  // Aparece a los 2.5 s, una vez por visita, y se va solo a los 14 s.
   const hi = document.querySelector<HTMLElement>('[data-chat-hi]')
-  const hideHi = () => hi && (hi.hidden = true)
-  if (hi && !sessionStorage.getItem('sosimo-hi')) {
-    setTimeout(() => {
-      if (started) return
-      hi.hidden = false
+  const typeEl = hi?.querySelector<HTMLElement>('[data-chat-type]')
+  const fullText = hi?.querySelector<HTMLElement>('[data-chat-open-text]')?.textContent || ''
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
+  const hideHi = () => { if (hi) { hi.classList.remove('in'); setTimeout(() => (hi.hidden = true), 350) } }
+  const typeOut = () => {
+    if (!typeEl) return
+    if (reduce) { typeEl.textContent = fullText; return }
+    let i = 0
+    typeEl.textContent = ''
+    const step = () => {
+      typeEl.textContent = fullText.slice(0, ++i)
+      if (i < fullText.length) setTimeout(step, fullText[i - 1] === ',' ? 220 : 38)
+      else hi?.classList.add('done')
+    }
+    step()
+  }
+  const greet = () => {
+    if (started || !hi) return
+    fab.classList.add('hello')
+    setTimeout(() => fab.classList.remove('hello'), 2600)
+    hi.hidden = false
+    requestAnimationFrame(() => hi.classList.add('in'))
+    setTimeout(typeOut, 450)
+    setTimeout(hideHi, 14000)
+  }
+  if (hi) {
+    if (!sessionStorage.getItem('sosimo-hi')) {
       sessionStorage.setItem('sosimo-hi', '1')
-      setTimeout(hideHi, 12000)
-    }, 4000)
+      setTimeout(greet, 2500)
+    }
     hi.addEventListener('click', (e) => {
       hideHi()
       if (!(e.target as HTMLElement).closest('[data-chat-hi-close]')) open()
     })
   }
+  // De vez en cuando la mascota da un saltito para recordar que está ahí
+  if (!reduce) setInterval(() => {
+    if (panel!.classList.contains('open') || document.hidden) return
+    fab.classList.add('hop')
+    setTimeout(() => fab.classList.remove('hop'), 1200)
+  }, 9000)
+  // Cualquier botón con data-chat-launch (por ejemplo en el pie de página) abre el asistente
+  document.querySelectorAll('[data-chat-launch]').forEach((b) => b.addEventListener('click', (e) => { e.preventDefault(); open() }))
 
   function open() {
     hideHi()
