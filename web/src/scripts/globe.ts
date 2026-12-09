@@ -1,232 +1,341 @@
-// Globo terráqueo interactivo de la portada: continentes en puntos, rutas desde Toluca y paquetes en movimiento.
+// Portada: centro de mando holográfico. Un terreno digital de puntos, una ruta desde CDMX,
+// un contenedor que avanza con radar, puntos de control (geocercas) y un satélite que recibe
+// los datos del envío en tiempo real. Todo es ilustrativo: no representa envíos reales.
 import * as THREE from 'three'
-import { feature } from 'topojson-client'
-import land from 'world-atlas/land-110m.json'
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
-import { buildTracker } from './viewer'
 
 const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x))
-const R = 2
+const height = (x: number, z: number) =>
+  0.55 * Math.sin(x * 0.33) * Math.cos(z * 0.29) + 0.32 * Math.sin(x * 0.77 + z * 0.52) + 0.18 * Math.cos(z * 1.07 - x * 0.41)
 
-/** Dibuja los continentes en un lienzo 2D y devuelve sus píxeles (máscara tierra/mar). */
-function landMask(W = 1024, H = 512): Uint8ClampedArray {
+function label(text: string, color = '#ffffff', sub = '') {
   const c = document.createElement('canvas')
-  c.width = W
-  c.height = H
-  const g = c.getContext('2d', { willReadFrequently: true })!
-  g.fillStyle = '#000'
-  g.fillRect(0, 0, W, H)
-  g.fillStyle = '#fff'
-  const fc: any = feature(land as any, (land as any).objects.land)
-  const geoms: any[] = fc.type === 'FeatureCollection' ? fc.features.map((f: any) => f.geometry) : [fc.geometry]
-  for (const geom of geoms) {
-    const polys = geom.type === 'Polygon' ? [geom.coordinates] : geom.coordinates
-    for (const poly of polys) {
-      g.beginPath()
-      for (const ring of poly) {
-        ring.forEach(([lon, lat]: number[], i: number) => {
-          const x = ((lon + 180) / 360) * W
-          const y = ((90 - lat) / 180) * H
-          i ? g.lineTo(x, y) : g.moveTo(x, y)
-        })
-        g.closePath()
-      }
-      g.fill('evenodd')
-    }
+  c.width = 512
+  c.height = 160
+  const g = c.getContext('2d')!
+  g.font = '800 64px Inter, Arial, sans-serif'
+  const w = Math.max(g.measureText(text).width, sub ? 220 : 0) + 64
+  g.fillStyle = 'rgba(8,14,26,.82)'
+  g.strokeStyle = 'rgba(56,189,248,.7)'
+  g.lineWidth = 3
+  g.beginPath()
+  g.roundRect((512 - w) / 2, 10, w, sub ? 140 : 96, 28)
+  g.fill()
+  g.stroke()
+  g.fillStyle = color
+  g.textAlign = 'center'
+  g.textBaseline = 'middle'
+  g.fillText(text, 256, 58)
+  if (sub) {
+    g.font = '600 30px Inter, Arial, sans-serif'
+    g.fillStyle = '#94a3bb'
+    g.fillText(sub, 256, 112)
   }
-  return g.getImageData(0, 0, W, H).data
+  const t = new THREE.CanvasTexture(c)
+  t.colorSpace = THREE.SRGBColorSpace
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false, depthTest: false, fog: false }))
+  s.scale.set(1.5, 0.47, 1)
+  s.renderOrder = 10
+  return s
 }
-
-const ORIGIN: [number, number] = [19.43, -99.13] // Ciudad de México (sede de SOSIMO®)
-// Conexiones ilustrativas (como la imagen de la presentación): no representan clientes reales
-const DESTINATIONS: [number, number][] = [
-  [25.67, -100.31], [20.66, -103.35], [27.5, -99.5], [41.88, -87.63],
-  [34.05, -118.24], [29.76, -95.37], [4.71, -74.07], [-23.55, -46.63], [40.7, -74.0], [-34.6, -58.38], [43.65, -79.38],
-]
 
 export function initGlobe(canvas: HTMLCanvasElement, section: HTMLElement) {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true })
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2))
+  const PR = Math.min(devicePixelRatio, 2)
+  renderer.setPixelRatio(PR)
   renderer.outputColorSpace = THREE.SRGBColorSpace
 
   let visible = true
   new IntersectionObserver((es) => (visible = es[0].isIntersecting)).observe(section)
 
   const scene = new THREE.Scene()
-  const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 100)
-  camera.position.set(0, 0, 9)
-
-  const ll = (lat: number, lon: number, r = R) => {
-    const p = ((90 - lat) * Math.PI) / 180
-    const t = ((lon + 180) * Math.PI) / 180
-    return new THREE.Vector3(-r * Math.sin(p) * Math.cos(t), r * Math.cos(p), r * Math.sin(p) * Math.sin(t))
-  }
-
+  scene.fog = new THREE.FogExp2(0x060a13, 0.035)
+  const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 120)
   const rig = new THREE.Group()
-  const globe = new THREE.Group()
-  rig.add(globe)
   scene.add(rig)
+  const time = { value: 0 }
 
-  globe.add(new THREE.Mesh(new THREE.SphereGeometry(R * 0.985, 64, 64), new THREE.MeshBasicMaterial({ color: 0x050c1a })))
-  rig.add(
-    new THREE.Mesh(
-      new THREE.SphereGeometry(R * 1.14, 64, 64),
-      new THREE.ShaderMaterial({
-        transparent: true,
-        side: THREE.BackSide,
-        blending: THREE.AdditiveBlending,
-        depthWrite: false,
-        vertexShader: 'varying vec3 n;void main(){n=normalize(normalMatrix*normal);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-        fragmentShader: 'varying vec3 n;void main(){float i=pow(max(0.,.74-dot(n,vec3(0.,0.,1.))),3.);gl_FragColor=vec4(.18,.62,1.,1.)*i*1.5;}',
-      }),
-    ),
-  )
-
-  // Continentes hechos de puntos (puntos de una esfera uniforme filtrados por la máscara de tierra).
-  const mask = landMask()
-  const N = 28000
-  const GA = Math.PI * (3 - Math.sqrt(5))
-  const pos: number[] = []
-  for (let i = 0; i < N; i++) {
-    const y = 1 - (2 * i) / (N - 1)
-    const lat = (Math.asin(y) * 180) / Math.PI
-    let lon = ((i * GA * 180) / Math.PI) % 360
-    if (lon > 180) lon -= 360
-    const u = Math.min(1023, Math.floor(((lon + 180) / 360) * 1024))
-    const v = Math.min(511, Math.floor(((90 - lat) / 180) * 512))
-    if (mask[(v * 1024 + u) * 4] < 128) continue
-    const p = ll(lat, lon, R * 1.002)
-    pos.push(p.x, p.y, p.z)
+  // ── Terreno digital (puntos con onda de radar que sale desde CDMX) ──
+  const NX = 150, NZ = 90, SX = 34, SZ = 22, OX = 1.5, OZ = -4
+  const ORIGIN = new THREE.Vector3(-5.2, 0, 3.2)
+  const tp: number[] = []
+  for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) {
+    const x = OX + (i / (NX - 1) - 0.5) * SX, z = OZ + (j / (NZ - 1) - 0.5) * SZ
+    tp.push(x, height(x, z), z)
   }
-  const dg = new THREE.BufferGeometry()
-  dg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3))
-  globe.add(new THREE.Points(dg, new THREE.PointsMaterial({ color: 0x38bdf8, size: 0.024, transparent: true, opacity: 0.9, depthWrite: false })))
+  const tg = new THREE.BufferGeometry()
+  tg.setAttribute('position', new THREE.Float32BufferAttribute(tp, 3))
+  const terrain = new THREE.Points(tg, new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    uniforms: { uTime: time, uOrigin: { value: ORIGIN }, uPR: { value: PR } },
+    vertexShader: `
+      uniform float uTime; uniform vec3 uOrigin; uniform float uPR;
+      varying float vA; varying float vW;
+      void main(){
+        vec4 mv = modelViewMatrix * vec4(position,1.);
+        float d = distance(position.xz, uOrigin.xz);
+        float r = mod(uTime*3.2, 26.);
+        float w = smoothstep(1.1, 0., abs(d - r)) * (1. - r/26.);
+        vW = w;
+        float h = position.y * .5 + .5;
+        float fog = clamp(1. - (-mv.z - 8.) / 30., 0., 1.);
+        vA = (.3 + h*.5 + w*1.2) * fog;
+        gl_PointSize = (1.6 + w*2.6 + h*.7) * uPR * (13. / -mv.z);
+        gl_Position = projectionMatrix * mv;
+      }`,
+    fragmentShader: `
+      varying float vA; varying float vW;
+      void main(){
+        vec2 c = gl_PointCoord - .5; if(dot(c,c) > .25) discard;
+        vec3 col = mix(vec3(.05,.55,.95), vec3(.75,.95,1.), vW);
+        gl_FragColor = vec4(col, vA);
+      }`,
+  }))
+  rig.add(terrain)
 
-  // Ciudades y rutas
-  const pulses: { ring: THREE.Mesh; ph: number }[] = []
-  const packets: { s: THREE.Mesh; curve: THREE.QuadraticBezierCurve3; sp: number; ph: number }[] = []
-  const pin = (lat: number, lon: number, big: boolean) => {
-    const p = ll(lat, lon, R * 1.01)
-    const m = new THREE.Mesh(new THREE.SphereGeometry(big ? 0.055 : 0.032, 16, 16), new THREE.MeshBasicMaterial({ color: big ? 0xffffff : 0x7dd3fc }))
-    m.position.copy(p)
-    globe.add(m)
-    const ring = new THREE.Mesh(new THREE.RingGeometry(0.05, 0.062, 32), new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, side: THREE.DoubleSide, depthWrite: false }))
-    ring.position.copy(p)
-    ring.lookAt(p.clone().multiplyScalar(2))
-    globe.add(ring)
-    pulses.push({ ring, ph: Math.random() * 3 })
+  // Líneas del terreno (malla tenue, se pierde en la niebla)
+  const lp: number[] = []
+  const P = (i: number, j: number) => tp.slice((j * NX + i) * 3, (j * NX + i) * 3 + 3)
+  for (let j = 0; j < NZ; j += 5) for (let i = 0; i < NX - 1; i++) lp.push(...P(i, j), ...P(i + 1, j))
+  for (let i = 0; i < NX; i += 6) for (let j = 0; j < NZ - 1; j++) lp.push(...P(i, j), ...P(i, j + 1))
+  const lg = new THREE.BufferGeometry()
+  lg.setAttribute('position', new THREE.Float32BufferAttribute(lp, 3))
+  rig.add(new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ color: 0x1e6fb0, transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending, depthWrite: false })))
+
+  // ── Ruta ──
+  const stops = [[-5.2, 3.2], [-2.6, 1.8], [0.2, 1.6], [2.4, -0.6], [4.2, -2.4], [6.6, -3.4], [9.4, -6.6]]
+  const curve = new THREE.CatmullRomCurve3(stops.map(([x, z]) => new THREE.Vector3(x, height(x, z) + 0.12, z)), false, 'catmullrom', 0.4)
+  // La ruta sigue el relieve del terreno
+  const pts = curve.getSpacedPoints(300).map((p) => new THREE.Vector3(p.x, height(p.x, p.z) + 0.14, p.z))
+  const route = new THREE.CatmullRomCurve3(pts)
+  const prog = { value: 0 }
+  const tube = new THREE.Mesh(new THREE.TubeGeometry(route, 400, 0.045, 8, false), new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    uniforms: { uTime: time, uProg: prog },
+    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }',
+    fragmentShader: `
+      uniform float uTime; uniform float uProg; varying vec2 vUv;
+      void main(){
+        float done = step(vUv.x, uProg);
+        float dash = step(.55, fract(vUv.x*70. - uTime*1.6));
+        vec3 a = mix(vec3(.05,.65,1.), vec3(.55,.36,.96), vUv.x);
+        vec3 col = mix(vec3(.3,.75,1.), a, done);
+        float alpha = mix(.18 + dash*.55, .95, done);
+        float head = smoothstep(.04, 0., abs(vUv.x - uProg));
+        gl_FragColor = vec4(col + head*.8, alpha + head);
+      }`,
+  }))
+  rig.add(tube)
+  // Sombra luminosa de la ruta sobre el terreno
+  const glowPts = route.getSpacedPoints(160)
+  const gg = new THREE.BufferGeometry().setFromPoints(glowPts)
+  rig.add(new THREE.Points(gg, new THREE.PointsMaterial({ color: 0x38bdf8, size: 0.35, transparent: true, opacity: 0.08, blending: THREE.AdditiveBlending, depthWrite: false })))
+
+  // ── Origen y destino ──
+  const pinAt = (p: THREE.Vector3, color: number) => {
+    const g = new THREE.Group()
+    g.position.copy(p)
+    const core = new THREE.Mesh(new THREE.OctahedronGeometry(0.16), new THREE.MeshBasicMaterial({ color, wireframe: true }))
+    core.position.y = 0.45
+    g.add(core)
+    const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, 0.4, 6), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.6 }))
+    stem.position.y = 0.2
+    g.add(stem)
+    rig.add(g)
+    return core
   }
-  pin(ORIGIN[0], ORIGIN[1], true)
-  DESTINATIONS.forEach((c, i) => {
-    pin(c[0], c[1], false)
-    const a = ll(ORIGIN[0], ORIGIN[1], R * 1.01)
-    const b = ll(c[0], c[1], R * 1.01)
-    const mid = a.clone().add(b).normalize().multiplyScalar(R * (1.04 + a.angleTo(b) * 0.32))
-    const curve = new THREE.QuadraticBezierCurve3(a, mid, b)
-    globe.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(curve.getPoints(64)), new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.45 })))
-    const s = new THREE.Mesh(new THREE.SphereGeometry(0.03, 10, 10), new THREE.MeshBasicMaterial({ color: 0xffffff }))
-    globe.add(s)
-    packets.push({ s, curve, sp: 0.1 + Math.random() * 0.08, ph: i * 0.37 })
+  const A = route.getPoint(0), B = route.getPoint(1)
+  const pinA = pinAt(A, 0xffffff), pinB = pinAt(B, 0xa78bfa)
+  const la = label('CDMX', '#ffffff', 'Origen')
+  la.position.copy(A).add(new THREE.Vector3(0, 1.25, 0))
+  rig.add(la)
+  const lb = label('Destino', '#c4b5fd')
+  lb.position.copy(B).add(new THREE.Vector3(0, 1.1, 0))
+  lb.scale.multiplyScalar(1.5)
+  rig.add(lb)
+
+  // ── Geocercas / puntos de control ──
+  const beamMat = () => new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+    blending: THREE.AdditiveBlending,
+    uniforms: { uI: { value: 0.35 }, uC: { value: new THREE.Color(0x38bdf8) } },
+    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }',
+    fragmentShader: 'uniform float uI; uniform vec3 uC; varying vec2 vUv; void main(){ gl_FragColor = vec4(uC, pow(1. - vUv.y, 2.) * uI); }',
+  })
+  const checkpoints = [0.24, 0.48, 0.72].map((k) => {
+    const p = route.getPoint(k)
+    const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.32, 2.2, 32, 1, true), beamMat())
+    beam.position.copy(p).add(new THREE.Vector3(0, 1.1, 0))
+    rig.add(beam)
+    const ring = new THREE.Mesh(new THREE.RingGeometry(0.32, 0.36, 48), new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.8, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending }))
+    ring.rotation.x = -Math.PI / 2
+    ring.position.copy(p).add(new THREE.Vector3(0, 0.02, 0))
+    rig.add(ring)
+    return { k, beam, ring, flash: 0 }
   })
 
-  // Empieza mostrando México al frente
-  const pa = ll(ORIGIN[0], ORIGIN[1], 1)
-  const baseY = -Math.atan2(pa.x, pa.z)
-
-  // Interacción
-  let dragging = false, lx = 0, ly = 0, vy = 0, uy = 0, ux = 0.18, mx = 0, my = 0
-  canvas.addEventListener('pointerdown', (e) => {
-    dragging = true
-    lx = e.clientX
-    ly = e.clientY
-    canvas.setPointerCapture(e.pointerId)
+  // ── Contenedor holográfico que viaja por la ruta ──
+  const cargo = new THREE.Group()
+  const box = new THREE.BoxGeometry(0.8, 0.36, 0.36)
+  cargo.add(new THREE.Mesh(box, new THREE.MeshBasicMaterial({ color: 0x0ea5e9, transparent: true, opacity: 0.16, blending: THREE.AdditiveBlending, depthWrite: false })))
+  cargo.add(new THREE.LineSegments(new THREE.EdgesGeometry(box), new THREE.LineBasicMaterial({ color: 0x7dd3fc })))
+  // costillas del contenedor
+  for (let i = -3; i <= 3; i++) {
+    const r = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.PlaneGeometry(0.36, 0.36)), new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.35 }))
+    r.rotation.y = Math.PI / 2
+    r.position.x = i * 0.11
+    cargo.add(r)
+  }
+  const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.045, 12, 12), new THREE.MeshBasicMaterial({ color: 0x22c55e }))
+  beacon.position.set(0.3, 0.22, 0)
+  cargo.add(beacon)
+  cargo.scale.setScalar(1.35)
+  rig.add(cargo)
+  // radar bajo el contenedor
+  const radars = [0, 1, 2].map((i) => {
+    const m = new THREE.Mesh(new THREE.RingGeometry(0.3, 0.33, 64), new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending }))
+    m.rotation.x = -Math.PI / 2
+    rig.add(m)
+    return { m, ph: i / 3 }
   })
+  const sweep = new THREE.Mesh(new THREE.CircleGeometry(1.1, 48, 0, Math.PI / 3), new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.16, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending }))
+  sweep.rotation.x = -Math.PI / 2
+  const sweepHolder = new THREE.Group()
+  sweepHolder.add(sweep)
+  rig.add(sweepHolder)
+
+  // ── Satélite y enlace de datos ──
+  const sat = new THREE.Group()
+  sat.add(new THREE.Mesh(new THREE.OctahedronGeometry(0.16), new THREE.MeshBasicMaterial({ color: 0xffffff, wireframe: true })))
+  const panel = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(0.5, 0.02, 0.22)), new THREE.LineBasicMaterial({ color: 0xa78bfa }))
+  const p1 = panel.clone(); p1.position.x = 0.42
+  const p2 = panel.clone(); p2.position.x = -0.42
+  sat.add(p1, p2)
+  rig.add(sat)
+  const linkGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()])
+  const link = new THREE.Line(linkGeo, new THREE.LineDashedMaterial({ color: 0x8b5cf6, dashSize: 0.14, gapSize: 0.1, transparent: true, opacity: 0.8 }))
+  rig.add(link)
+  const packets = [0, 1, 2, 3].map((i) => {
+    const m = new THREE.Mesh(new THREE.SphereGeometry(0.04, 8, 8), new THREE.MeshBasicMaterial({ color: i % 2 ? 0x7dd3fc : 0xffffff }))
+    rig.add(m)
+    return { m, ph: i / 4 }
+  })
+
+  // ── Partículas de datos que suben ──
+  const NP = 260
+  const dp = new Float32Array(NP * 3)
+  const sp = new Float32Array(NP)
+  for (let i = 0; i < NP; i++) {
+    dp.set([OX + (Math.random() - 0.5) * SX * 0.8, Math.random() * 5, OZ + (Math.random() - 0.5) * SZ * 0.8], i * 3)
+    sp[i] = 0.2 + Math.random() * 0.5
+  }
+  const dgeo = new THREE.BufferGeometry()
+  dgeo.setAttribute('position', new THREE.BufferAttribute(dp, 3))
+  rig.add(new THREE.Points(dgeo, new THREE.PointsMaterial({ color: 0x7dd3fc, size: 0.04, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false })))
+
+  // ── Interacción: arrastrar gira la escena; el mouse da profundidad ──
+  let dragging = false, lx = 0, yaw = 0, vy = 0, mx = 0, my = 0
+  canvas.addEventListener('pointerdown', (e) => { dragging = true; lx = e.clientX; canvas.setPointerCapture(e.pointerId) })
   canvas.addEventListener('pointermove', (e) => {
     mx = e.clientX / innerWidth - 0.5
     my = e.clientY / innerHeight - 0.5
-    if (dragging) {
-      vy = (e.clientX - lx) * 0.006
-      uy += vy
-      ux = clamp(ux + (e.clientY - ly) * 0.004, -0.6, 0.8)
-      lx = e.clientX
-      ly = e.clientY
-    }
+    if (!dragging) return
+    vy = (e.clientX - lx) * 0.004
+    yaw = clamp(yaw + vy, -0.7, 0.7)
+    lx = e.clientX
   })
   const up = () => (dragging = false)
   canvas.addEventListener('pointerup', up)
   canvas.addEventListener('pointercancel', up)
 
-  // ── Dispositivo CARGOVIU® flotando frente al globo, con anillo de escaneo de sensores ──
-  renderer.toneMapping = THREE.ACESFilmicToneMapping
-  scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture
-  const keyL = new THREE.DirectionalLight(0xffffff, 2.2); keyL.position.set(2, 3, 6); scene.add(keyL)
-  const rimL = new THREE.PointLight(0x38bdf8, 40, 12); rimL.position.set(0, 1, -1); scene.add(rimL)
-  const hero = new THREE.Group()
-  const dev = buildTracker()
-  hero.add(dev)
-  const scanMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.8, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending })
-  const scan = new THREE.Mesh(new THREE.TorusGeometry(0.78, 0.01, 8, 120), scanMat)
-  scan.rotation.x = Math.PI / 2
-  hero.add(scan)
-  const orbit = new THREE.Group()
-  const ringA = new THREE.Mesh(new THREE.TorusGeometry(1.35, 0.005, 8, 200), new THREE.MeshBasicMaterial({ color: 0x8b5cf6, transparent: true, opacity: 0.55 }))
-  ringA.rotation.set(Math.PI / 2.3, 0.3, 0)
-  const sat = new THREE.Mesh(new THREE.SphereGeometry(0.04, 12, 12), new THREE.MeshBasicMaterial({ color: 0xffffff }))
-  ringA.add(sat) // el satélite gira dentro del plano del anillo
-  orbit.add(ringA)
-  hero.add(orbit)
-  scene.add(hero)
-  const ledMat = (dev.userData.led as THREE.Mesh | undefined)?.material as THREE.MeshStandardMaterial | undefined
-
-  let ox = 0, oy = 0, sc = 1, hx = 0, hy = 0, hs = 0.62
+  // Encuadre según pantalla: en escritorio la escena vive a la derecha del texto
+  const camBase = new THREE.Vector3(), look = new THREE.Vector3()
   const resize = () => {
     const w = canvas.clientWidth, h = canvas.clientHeight, a = w / h
     renderer.setSize(w, h, false)
     camera.aspect = a
-    camera.fov = a < 0.8 ? 44 : 34
+    // en escritorio la ruta queda en la mitad derecha: CDMX abajo al centro, destino arriba a la derecha
+    // La ruta se gira para que corra hacia el fondo: CDMX cerca, el destino lejos en el horizonte
+    if (a > 1.1) { camera.fov = 36; camBase.set(-0.5, 6, 12.5); look.set(1.6, 0.2, -3.5); rig.position.set(4.6, 0, -2.2) }
+    // en celular la escena ocupa la parte baja de la portada, debajo de los botones
+    else { camera.fov = 55; camBase.set(2.5, 7.5, 15); look.set(4.2, 4.2, -3.5); rig.position.set(4.6, 0, -2.2) }
     camera.updateProjectionMatrix()
-    // Globo más discreto y atrás; el producto es el protagonista
-    if (a > 1.1) { ox = 2.9; oy = 0.15; sc = 0.8; hx = 1.75; hy = -0.15; hs = 0.62 }
-    else { ox = 0; oy = -1.7; sc = 0.7; hx = 0; hy = -1.55; hs = 0.5 }
   }
   new ResizeObserver(resize).observe(canvas)
   resize()
 
-  const tmp = new THREE.Vector3()
+  const tmp = new THREE.Vector3(), tan = new THREE.Vector3(), satPos = new THREE.Vector3()
+  const CYCLE = 26 // segundos que tarda el envío en llegar
   const loop = (ms: number) => {
     requestAnimationFrame(loop)
     if (!visible || document.hidden) return
     const t = ms / 1000
-    if (!dragging) {
-      vy *= 0.95
-      uy += vy
-      if (!reduce) uy += 0.0016
-    }
-    globe.rotation.y = baseY + uy
-    globe.rotation.x = ux + my * 0.12
-    rig.rotation.y = mx * 0.18
-    rig.position.set(ox, oy, -1.2)
-    rig.scale.setScalar(sc)
-    hero.position.set(hx + mx * 0.15, hy + Math.sin(t * 1.1) * 0.06, 1.6)
-    hero.scale.setScalar(hs)
-    dev.rotation.set(-0.08 + my * 0.25, (reduce ? -0.45 : Math.sin(t * 0.45) * 0.75 - 0.25) + mx * 0.6, 0.04)
-    const k = (t * 0.45) % 1
-    scan.position.y = -1.05 + k * 2.1
-    scanMat.opacity = Math.sin(k * Math.PI) * 0.85
-    scan.scale.setScalar(1 + Math.sin(k * Math.PI) * 0.08)
-    orbit.rotation.y = t * 0.6
-    sat.position.set(Math.cos(t * 1.2) * 1.35, Math.sin(t * 1.2) * 1.35, 0)
-    if (ledMat) ledMat.emissiveIntensity = 1.2 + Math.sin(t * 4) * 0.9
-    pulses.forEach((p) => {
-      const k = ((t * 0.8 + p.ph) % 2) / 2
-      p.ring.scale.setScalar(1 + k * 3.2)
-        ; (p.ring.material as THREE.MeshBasicMaterial).opacity = 0.85 * (1 - k)
+    time.value = reduce ? 4 : t
+    if (!dragging) { vy *= 0.94; yaw = clamp(yaw + vy, -0.7, 0.7); yaw *= 0.995 }
+    rig.rotation.y = 0.36 + yaw + (reduce ? 0 : Math.sin(t * 0.08) * 0.08)
+
+    camera.position.set(camBase.x + mx * 0.9, camBase.y - my * 0.6, camBase.z)
+    camera.lookAt(look)
+
+    // avance del envío
+    const k = reduce ? 0.55 : (t % CYCLE) / CYCLE
+    const pk = clamp(k * 1.08)
+    prog.value = pk
+    route.getPoint(pk, tmp)
+    route.getTangent(pk, tan)
+    cargo.position.copy(tmp).add(new THREE.Vector3(0, 0.26 + Math.sin(t * 3) * 0.03, 0))
+    cargo.rotation.y = Math.atan2(-tan.z, tan.x)
+      ; (beacon.material as THREE.MeshBasicMaterial).color.setHex(Math.sin(t * 6) > 0 ? 0x22c55e : 0x0b3d1f)
+    radars.forEach((r) => {
+      const q = (t * 0.6 + r.ph) % 1
+      r.m.position.set(tmp.x, tmp.y + 0.02, tmp.z)
+      r.m.scale.setScalar(1 + q * 4)
+        ; (r.m.material as THREE.MeshBasicMaterial).opacity = 0.8 * (1 - q)
     })
+    sweepHolder.position.set(tmp.x, tmp.y + 0.03, tmp.z)
+    sweepHolder.rotation.y = -t * 2
+
+    // geocercas: se encienden cuando el contenedor pasa
+    checkpoints.forEach((c) => {
+      if (Math.abs(pk - c.k) < 0.012) c.flash = 1
+      c.flash *= 0.965
+        ; (c.beam.material as THREE.ShaderMaterial).uniforms.uI.value = 0.14 + c.flash * 0.9
+      c.ring.scale.setScalar(1 + c.flash * 1.6 + Math.sin(t * 2 + c.k * 9) * 0.05)
+        ; (c.ring.material as THREE.MeshBasicMaterial).opacity = 0.5 + c.flash * 0.5
+    })
+
+    // satélite en órbita alta y enlace de datos con el contenedor
+    satPos.set(3 + Math.cos(t * 0.15) * 3.5, 3.4 + Math.sin(t * 0.3) * 0.25, -4.5 + Math.sin(t * 0.15) * 2)
+    sat.position.copy(satPos)
+    sat.rotation.y = t * 0.5
+    const lpos = linkGeo.attributes.position as THREE.BufferAttribute
+    lpos.setXYZ(0, cargo.position.x, cargo.position.y + 0.2, cargo.position.z)
+    lpos.setXYZ(1, satPos.x, satPos.y, satPos.z)
+    lpos.needsUpdate = true
+    link.computeLineDistances()
     packets.forEach((p) => {
-      p.curve.getPoint((t * p.sp + p.ph) % 1, tmp)
-      p.s.position.copy(tmp)
+      const q = (t * 0.55 + p.ph) % 1
+      p.m.position.lerpVectors(cargo.position, satPos, q)
     })
+
+    pinA.rotation.y = t
+    pinB.rotation.y = -t
+    // partículas suben y reaparecen abajo
+    if (!reduce) {
+      const a = dgeo.attributes.position as THREE.BufferAttribute
+      for (let i = 0; i < NP; i++) {
+        let y = a.getY(i) + sp[i] * 0.01
+        if (y > 5) y = 0
+        a.setY(i, y)
+      }
+      a.needsUpdate = true
+    }
     renderer.render(scene, camera)
   }
   requestAnimationFrame(loop)

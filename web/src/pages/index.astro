@@ -50,7 +50,7 @@ const ogImage = h.seo?.ogImage ? img(h.seo.ogImage, 1200, 630) : undefined
   <header class="hero" id="inicio">
     {h.heroBgVideo && <video id="bgvid" data-src={h.heroBgVideo} muted loop playsinline preload="none" aria-hidden="true"></video>}
     <div class="dotgrid"></div>
-    <canvas id="globe" aria-label="Globo terráqueo interactivo con rutas de envío. Arrástralo para girarlo."></canvas>
+    <canvas id="globe" aria-label="Ilustración 3D: un contenedor viaja por una ruta desde CDMX, pasa por geocercas y envía sus datos a un satélite. Arrástrala para girarla."></canvas>
 
     {(h.heroChips || []).slice(0, 4).map((c: any, i: number) => (
       <div class={`chip c${i + 1}${c.alert ? ' al' : ''}`}>{c.label}<b>{c.value}</b></div>
