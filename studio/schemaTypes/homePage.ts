@@ -15,6 +15,7 @@ export const homePage = defineType({
     { name: 'caps', title: '4 · Capacidades' },
     { name: 'steps', title: '5 · Cómo funciona' },
     { name: 'portfolio', title: '6 · Portafolio' },
+    { name: 'platform', title: '6b · Plataforma web y app' },
     { name: 'titles', title: '7 · Títulos de secciones' },
     { name: 'stats', title: '8 · Cifras' },
     { name: 'cta', title: '9 · Contacto final' },
@@ -77,6 +78,13 @@ export const homePage = defineType({
     f('portfolioLabel', 'Etiqueta de la sección', 'string', undefined, G('portfolio')),
     f('portfolioTitle', 'Título', 'string', undefined, G('portfolio')),
     f('portfolio', 'Servicios del portafolio', 'array', 'Recomendado: 4 tarjetas.', G('portfolio', { of: [{ type: 'iconCard' }] })),
+
+    // ───────── 6b · PLATAFORMA WEB Y APP
+    f('platformLabel', 'Etiqueta de la sección', 'string', 'Ejemplo: Visibilidad y control', G('platform')),
+    f('platformTitle', 'Título', 'string', 'Ejemplo: Tu operación en una sola pantalla', G('platform')),
+    f('platformText', 'Texto', 'text', undefined, G('platform', { rows: 3 })),
+    f('platformFeatures', 'Funciones de la plataforma', 'array', 'Recomendado: 4 a 6 tarjetas (geocercas, reportes, app, agente de IA…).', G('platform', { of: [{ type: 'iconCard' }] })),
+    f('platformMetrics', 'Lecturas del tablero de ejemplo', 'array', 'Los datos que se mueven en el tablero animado. Son ilustrativos.', G('platform', { of: [{ type: 'spec' }] })),
 
     // ───────── 7 · TÍTULOS
     f('productsTitle', 'Productos · título', 'string', 'La lista de productos se arma sola con lo que cargues en «Productos».', G('titles')),

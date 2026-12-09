@@ -7,7 +7,7 @@ const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x))
 const header = $('#siteHeader')
 const onScroll = () => header?.classList.toggle('solid', scrollY > 24)
 onScroll()
-addEventListener('scroll', onScroll, {passive: true})
+addEventListener('scroll', onScroll, { passive: true })
 
 /* Menú móvil */
 const burger = $('[data-menu]')
@@ -30,7 +30,7 @@ const io = new IntersectionObserver(
         io.unobserve(e.target)
       }
     }),
-  {threshold: 0.12},
+  { threshold: 0.12 },
 )
 $$('.rv').forEach((el) => io.observe(el))
 
@@ -51,7 +51,7 @@ const cio = new IntersectionObserver(
       }
       requestAnimationFrame(step)
     }),
-  {threshold: 0.6},
+  { threshold: 0.6 },
 )
 $$('[data-count]').forEach((el) => cio.observe(el))
 
@@ -110,7 +110,7 @@ $$('[data-gallery]').forEach((g) => {
 const modal = $('#modal')
 const mv = $('#mv')
 const mt = $('#mt')
-const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'})[c]!)
+const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!)
 
 function embed(src: string): string {
   let m: RegExpMatchArray | null
@@ -151,7 +151,144 @@ const bg = $<HTMLVideoElement>('#bgvid')
 if (bg?.dataset.src && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
   const go = () => {
     bg.src = bg.dataset.src!
-    bg.play().catch(() => {})
+    bg.play().catch(() => { })
   }
-  ;('requestIdleCallback' in window ? (window as any).requestIdleCallback(go) : setTimeout(go, 800))
+    ; ('requestIdleCallback' in window ? (window as any).requestIdleCallback(go) : setTimeout(go, 800))
 }
+
+/* ═════════ Capa "wow" ═════════ */
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches
+const finePointer = matchMedia('(pointer: fine)').matches
+
+/* Barra de progreso de lectura */
+const prog = $('#prog')
+if (prog) {
+  const upd = () => {
+    const h = document.documentElement.scrollHeight - innerHeight
+    prog.style.transform = `scaleX(${h > 0 ? clamp(scrollY / h) : 0})`
+  }
+  upd()
+  addEventListener('scroll', upd, { passive: true })
+  addEventListener('resize', upd)
+}
+
+/* Luz que sigue al cursor */
+const glow = $('#glow')
+if (glow && finePointer && !reduceMotion) {
+  let gx = innerWidth / 2, gy = innerHeight / 2, tx = gx, ty = gy, on = false
+  addEventListener('pointermove', (e) => {
+    tx = e.clientX
+    ty = e.clientY
+    if (!on) { on = true; document.body.classList.add('glow-on') }
+  }, { passive: true })
+  const tick = () => {
+    gx += (tx - gx) * 0.12
+    gy += (ty - gy) * 0.12
+    glow.style.transform = `translate(${gx}px,${gy}px)`
+    requestAnimationFrame(tick)
+  }
+  requestAnimationFrame(tick)
+}
+
+/* Botones magnéticos */
+if (finePointer && !reduceMotion) {
+  $$('.btn.p, .btn.s, .nav-cta').forEach((b) => {
+    b.addEventListener('pointermove', (e) => {
+      const r = b.getBoundingClientRect()
+      const x = (e.clientX - r.left - r.width / 2) * 0.22
+      const y = (e.clientY - r.top - r.height / 2) * 0.3
+      b.style.transform = `translate(${x}px,${y}px)`
+    })
+    b.addEventListener('pointerleave', () => (b.style.transform = ''))
+  })
+
+  /* Inclinación 3D de tarjetas */
+  $$('.card, .stp, .pc').forEach((c) => {
+    c.classList.add('tilt')
+    c.addEventListener('pointermove', (e) => {
+      const r = c.getBoundingClientRect()
+      const px = (e.clientX - r.left) / r.width - 0.5
+      const py = (e.clientY - r.top) / r.height - 0.5
+      c.style.transform = `perspective(900px) rotateY(${px * 7}deg) rotateX(${-py * 7}deg) translateY(-6px)`
+    })
+    c.addEventListener('pointerleave', () => (c.style.transform = ''))
+  })
+}
+
+/* Tarjeta de envío de la portada: lecturas que cambian */
+const shipT = $$('[data-ship-temp]')
+const shipH = $('[data-ship-hum]')
+const shipE = $('[data-ship-eta]')
+if (shipT.length && !reduceMotion) {
+  let eta = 312
+  setInterval(() => {
+    const t = (4 + Math.random() * 0.6).toFixed(1) + ' °C'
+    shipT.forEach((el) => (el.textContent = t))
+    if (shipH) shipH.textContent = Math.round(63 + Math.random() * 4) + ' %'
+    if (shipE) { eta = eta > 20 ? eta - 3 : 312; shipE.textContent = `${Math.floor(eta / 60)} h ${String(eta % 60).padStart(2, '0')} m` }
+  }, 2400)
+}
+
+/* Tablero de la plataforma: aparece en 3D y sus datos se mueven */
+$$('[data-dash-wrap]').forEach((wrap) => {
+  new IntersectionObserver((es, o) => es.forEach((e) => { if (e.isIntersecting) { wrap.classList.add('in'); o.disconnect() } }), { threshold: 0.2 }).observe(wrap)
+  if (reduceMotion) return
+
+  // Lecturas: varían ±1.5 % alrededor del valor que puso el cliente
+  const metrics = $$('[data-metric]', wrap).map((el) => {
+    const m = (el.textContent || '').match(/-?\d+(?:\.\d+)?/)
+    return m ? { el, base: parseFloat(m[0]), dec: (m[0].split('.')[1] || '').length, pre: el.textContent!.slice(0, m.index), suf: el.textContent!.slice(m.index! + m[0].length) } : null
+  }).filter(Boolean) as { el: HTMLElement; base: number; dec: number; pre: string; suf: string }[]
+
+  // Gráfica de temperatura en vivo
+  const line = wrap.querySelector<SVGPolylineElement>('[data-chart-line]')
+  const area = wrap.querySelector<SVGPolygonElement>('[data-chart-area]')
+  const pts: number[] = Array.from({ length: 24 }, (_, i) => 50 + Math.sin(i / 2.4) * 16 + Math.random() * 8)
+  const draw = () => {
+    const s = pts.map((v, i) => `${(i / (pts.length - 1)) * 300},${100 - v}`).join(' ')
+    line?.setAttribute('points', s)
+    area?.setAttribute('points', `0,100 ${s} 300,100`)
+  }
+  draw()
+
+  // Alertas que van llegando
+  const feed = $('[data-alerts]', wrap)
+  const ALERTS: [string, string, string, boolean][] = [
+    ['🚪', 'Apertura detectada', 'Unidad MX-18 · Querétaro', true],
+    ['📍', 'Entrada a geocerca', 'CEDIS Monterrey', false],
+    ['🌡️', 'Temperatura en rango', 'Lote pharma 4.2 °C', false],
+    ['📡', 'Inhibidor de señal', 'Ruta 57 · km 132', true],
+    ['✅', 'Entrega confirmada', 'Tienda 204 · Guadalajara', false],
+    ['📈', 'Impacto registrado', '2.1 g · Pallet 7', true],
+  ]
+  let ai = 0
+  const pushAlert = () => {
+    if (!feed) return
+    const [ic, t, sub, red] = ALERTS[ai++ % ALERTS.length]
+    const d = document.createElement('div')
+    d.className = 'alert' + (red ? ' r' : '')
+    const i = document.createElement('i'); i.textContent = ic
+    const tx = document.createElement('div'); tx.textContent = t
+    const sm = document.createElement('small'); sm.textContent = `${sub} · ahora`
+    tx.appendChild(sm); d.append(i, tx)
+    feed.prepend(d)
+    while (feed.children.length > 4) feed.lastElementChild?.remove()
+  }
+  for (let k = 0; k < 3; k++) pushAlert()
+
+  let visible = false
+  new IntersectionObserver((es) => (visible = es[0].isIntersecting)).observe(wrap)
+  setInterval(() => {
+    if (!visible || document.hidden) return
+    metrics.forEach((m) => {
+      const v = m.base * (1 + (Math.random() - 0.5) * 0.03)
+      const nv = m.pre + v.toFixed(m.dec) + m.suf
+      m.el.classList.toggle('up', nv !== m.el.textContent)
+      m.el.textContent = nv
+    })
+    pts.shift()
+    pts.push(Math.max(15, Math.min(85, pts[pts.length - 1] + (Math.random() - 0.5) * 14)))
+    draw()
+  }, 1400)
+  setInterval(() => visible && !document.hidden && pushAlert(), 3600)
+})

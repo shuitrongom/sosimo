@@ -1,6 +1,7 @@
 ---
 import '@fontsource-variable/inter'
 import '../styles/global.css'
+import '../styles/wow.css'
 import Header from '../components/Header.astro'
 import Footer from '../components/Footer.astro'
 import Chatbot from '../components/Chatbot.astro'
@@ -73,6 +74,26 @@ const ld = JSON.stringify([org, ...jsonLd]).replace(/</g, '\\u003c')
     {gaId && <script is:inline define:vars={{gaId}}>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config',gaId);</script>}
   </head>
   <body>
+    <div id="pre" aria-hidden="true">
+      <div class="pre-in">
+        <div class="pre-logo"><span>S</span><span>O</span><span>S</span><span class="pin">I</span><span>M</span><span>O</span></div>
+        <div class="pre-bar"><i></i></div>
+        <div class="pre-tag">Monitoreo inteligente</div>
+      </div>
+    </div>
+    <script is:inline>
+      (function () {
+        var p = document.getElementById('pre')
+        var done = function () { p && p.classList.add('done') }
+        // Solo la primera vez por visita y nunca más de 1.8 s
+        if (sessionStorage.getItem('sosimo-pre') || matchMedia('(prefers-reduced-motion: reduce)').matches) { p.remove(); return }
+        sessionStorage.setItem('sosimo-pre', '1')
+        addEventListener('load', function () { setTimeout(done, 650) })
+        setTimeout(done, 1800)
+      })()
+    </script>
+    <div id="prog" aria-hidden="true"></div>
+    <div id="glow" aria-hidden="true"></div>
     <a class="skip" href="#main">Saltar al contenido</a>
     <Header />
     <main id="main"><slot /></main>

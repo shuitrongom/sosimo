@@ -30,6 +30,7 @@ const name = s?.companyName || 'SOSIMO®'
         {(s?.social || []).map((x: any) => <a href={x.url} rel="noopener" target="_blank">{x.label}</a>)}
       </div>
     </div>
+    <div class="fbig" aria-hidden="true">SOSIMO</div>
     <div class="fcopy">
       <span>© {year} {name} Todos los derechos reservados.</span>
       {s?.privacyUrl && <a href={s.privacyUrl} style="display:inline;padding:0">Aviso de privacidad</a>}

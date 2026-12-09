@@ -12,6 +12,11 @@ const viewerProduct = products.find((p: any) => p._id === h.featuredId) ?? produ
 const homeProducts = products.filter((p: any) => p.featured !== false).slice(0, 6)
 const homeVideos = videos.filter((v: any) => v.showOnHome !== false).slice(0, 5)
 const link = (c?: {link?: string}) => c?.link || '#'
+// El título de portada se anima palabra por palabra
+const words = (t?: string) => (t || '').split(/\s+/).filter(Boolean)
+const w1 = words(h.heroTitleBefore)
+const w2 = words(h.heroTitleHighlight)
+const botImg = s?.chatbotAvatar?.asset ? img(s.chatbotAvatar, 120) : '/bot/sosimo-bot.png'
 const wa = waLink(s?.mainWhatsapp, 'Hola, me gustaría agendar una Discovery Session con SOSIMO®.')
 
 const faqLd = faqs.length
@@ -42,7 +47,11 @@ const ogImage = h.seo?.ogImage ? img(h.seo.ogImage, 1200, 630) : undefined
 
     <div class="wrap hero-in">
       {h.heroKicker && <div class="kick">{h.heroKicker}</div>}
-      <h1>{h.heroTitleBefore}<br /><span class="grad">{h.heroTitleHighlight}</span></h1>
+      <h1 aria-label={`${h.heroTitleBefore} ${h.heroTitleHighlight}`}>
+        {w1.map((w: string, i: number) => <><span class="w" aria-hidden="true"><span style={`--i:${i}`}>{w}</span></span>{' '}</>)}
+        <br />
+        {w2.map((w: string, i: number) => <><span class="w grad" aria-hidden="true"><span style={`--i:${i + w1.length}`}>{w}</span></span>{' '}</>)}
+      </h1>
       {h.heroSubtitle && <p class="lead">{h.heroSubtitle}</p>}
       <div class="btns">
         {h.heroVideoSrc && (
@@ -56,6 +65,16 @@ const ogImage = h.seo?.ogImage ? img(h.seo.ogImage, 1200, 630) : undefined
         {h.heroSecondaryCta?.label && <a class="btn s" href={link(h.heroSecondaryCta)}>{h.heroSecondaryCta.label}</a>}
       </div>
       {(h.heroTags || []).length > 0 && <div class="tags">{h.heroTags.map((t: string) => <span>{t}</span>)}</div>}
+    </div>
+    <div class="ship" aria-hidden="true">
+      <div class="ship-h"><span>Envío #SM-2291 · simulación</span><span class="live">En vivo</span></div>
+      <div class="ship-r"><span>Toluca</span><i></i><span>Monterrey</span></div>
+      <div class="ship-track"><b></b></div>
+      <div class="ship-g">
+        <div>Temperatura<b data-ship-temp>4.2 °C</b></div>
+        <div>Humedad<b data-ship-hum>65 %</b></div>
+        <div>Llegada<b data-ship-eta>5 h 12 m</b></div>
+      </div>
     </div>
     <div class="scroll"><i></i>Desliza</div>
   </header>
@@ -151,6 +170,77 @@ const ogImage = h.seo?.ogImage ? img(h.seo.ogImage, 1200, 630) : undefined
     </div>
   </section>
 
+  <!-- ═════════ PLATAFORMA WEB Y APP ═════════ -->
+  {h.platformTitle && (
+    <section class="s platform" id="plataforma">
+      <div class="wrap">
+        {h.platformLabel && <div class="lab rv">{h.platformLabel}</div>}
+        <h2 class="h2 rv">{h.platformTitle}</h2>
+        {h.platformText && <p class="sub rv">{h.platformText}</p>}
+
+        <div class="dash-wrap" data-dash-wrap>
+          <div class="dash" role="img" aria-label="Ejemplo ilustrativo del tablero de monitoreo: mapa con ruta, lecturas de sensores, gráfica de temperatura y alertas.">
+            <div class="dash-top"><span class="d"></span><span class="d"></span><span class="d"></span><span class="url">Plataforma CARGOVIU® · Panel de monitoreo</span><span class="live">Datos de ejemplo en vivo</span></div>
+            <div class="dash-body">
+              <div class="dash-side" aria-hidden="true"><i class="on">🗺️</i><i>📦</i><i>🛡️</i><i>📈</i><i>🔔</i><i>🤖</i></div>
+              <div class="dash-map" aria-hidden="true">
+                <svg viewBox="0 0 600 430" preserveAspectRatio="xMidYMid slice">
+                  <defs>
+                    <pattern id="g" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M30 0H0V30" fill="none" stroke="rgba(56,189,248,.07)" /></pattern>
+                    <linearGradient id="rg" x1="0" x2="1"><stop offset="0" stop-color="#0ea5e9" /><stop offset="1" stop-color="#8b5cf6" /></linearGradient>
+                  </defs>
+                  <rect width="600" height="430" fill="url(#g)" />
+                  <path d="M40 330 C 120 300, 150 250, 200 240 S 300 230, 330 180 S 420 110, 520 90" fill="none" stroke="rgba(148,163,187,.18)" stroke-width="14" stroke-linecap="round" />
+                  <path id="route" d="M40 330 C 120 300, 150 250, 200 240 S 300 230, 330 180 S 420 110, 520 90" fill="none" stroke="url(#rg)" stroke-width="3" stroke-dasharray="6 6"><animate attributeName="stroke-dashoffset" from="24" to="0" dur="1s" repeatCount="indefinite" /></path>
+                  <circle cx="330" cy="180" r="46" fill="rgba(14,165,233,.08)" stroke="rgba(56,189,248,.5)" stroke-dasharray="4 4" />
+                  <circle cx="40" cy="330" r="7" fill="#fff" /><circle cx="520" cy="90" r="7" fill="#8b5cf6" />
+                  <circle r="9" fill="#38bdf8"><animateMotion dur="9s" repeatCount="indefinite" rotate="auto"><mpath href="#route" /></animateMotion></circle>
+                  <circle r="20" fill="rgba(56,189,248,.22)"><animateMotion dur="9s" repeatCount="indefinite"><mpath href="#route" /></animateMotion><animate attributeName="r" values="10;24;10" dur="1.8s" repeatCount="indefinite" /></circle>
+                </svg>
+                <div class="lbl" style="left:4%;bottom:12%">Origen · <b>Toluca</b></div>
+                <div class="lbl" style="right:6%;top:10%">Destino · <b>Monterrey</b></div>
+                <div class="lbl" style="left:48%;top:30%">Geocerca · <b>CEDIS</b></div>
+              </div>
+              <div class="dash-r">
+                <div class="dcard">
+                  <h5><span>Unidad SM-2291</span><span class="live">Activo</span></h5>
+                  {(h.platformMetrics || []).map((m: any) => <div class="metric"><span>{m.label}</span><b data-metric>{m.value}</b></div>)}
+                </div>
+                <div class="dcard chart">
+                  <h5><span>Temperatura · últimas horas</span><span>°C</span></h5>
+                  <svg viewBox="0 0 300 100" preserveAspectRatio="none" aria-hidden="true">
+                    <defs><linearGradient id="ca" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="rgba(56,189,248,.45)" /><stop offset="1" stop-color="rgba(56,189,248,0)" /></linearGradient></defs>
+                    <line x1="0" y1="28" x2="300" y2="28" stroke="rgba(248,113,113,.5)" stroke-dasharray="4 4" />
+                    <polygon data-chart-area fill="url(#ca)" points="0,100 300,100" />
+                    <polyline data-chart-line fill="none" stroke="#38bdf8" stroke-width="2" points="0,50 300,50" />
+                  </svg>
+                </div>
+                <div class="dcard alerts"><h5><span>Alertas</span><span>Hoy</span></h5><div data-alerts></div></div>
+              </div>
+            </div>
+          </div>
+          <div class="phone" aria-hidden="true">
+            <div class="notch"></div>
+            <div class="scr">
+              <div class="app"><img src={botImg} alt="" width="26" height="26" />CargoVIU</div>
+              <div class="push"><b>🔔 Apertura detectada</b>Unidad MX-18 · hace 1 min</div>
+              <div class="push p2"><b>✅ Entrega confirmada</b>Tienda 204 · Guadalajara</div>
+              <div class="gauge"><b data-ship-temp>4.2 °C</b><span>Temperatura del lote</span></div>
+            </div>
+          </div>
+        </div>
+
+        {(h.platformFeatures || []).length > 0 && (
+          <div class="cards c3">
+            {h.platformFeatures.map((c: any) => (
+              <div class="card rv"><div class="ic">{c.icon}</div><h3>{c.title}</h3><p>{c.text}</p></div>
+            ))}
+          </div>
+        )}
+      </div>
+    </section>
+  )}
+
   <!-- ═════════ PRODUCTOS ═════════ -->
   {homeProducts.length > 0 && (
     <section class="s" id="productos">
@@ -182,10 +272,18 @@ const ogImage = h.seo?.ogImage ? img(h.seo.ogImage, 1200, 630) : undefined
               <h3>{i.headline}</h3>
               {i.description && <p class="d">{i.description}</p>}
               {(i.flowSteps || []).length > 0 && <div class="flow">{i.flowSteps.map((f: string) => <i>{f}</i>)}</div>}
+              {i.highlight?.title && (i.benefits || []).length > 0 && (
+                <div class="hl-card"><div class="ic">{i.highlight.icon}</div><div><b>{i.highlight.title}</b><span>{i.highlight.text}</span></div></div>
+              )}
               <a class="more" href={`/industrias/${i.slug}`}>Ver más sobre {i.name} →</a>
             </div>
-            {(i.benefits || []).length > 0 && (
+            {(i.benefits || []).length > 0 ? (
               <ul>{i.benefits.map((b: any) => <li><b>{b.title}</b><span>{b.text}</span></li>)}</ul>
+            ) : i.highlight?.title && (
+              <div class="hl-card" style="margin:0;flex-direction:column;text-align:center;justify-content:center"><div class="ic">{i.highlight.icon}</div><div><b>{i.highlight.title}</b><span>{i.highlight.text}</span></div></div>
+            )}
+            {(i.stats || []).length > 0 && (
+              <div class="istats">{i.stats.map((st: any) => <div><div class="num grad" data-count={st.value} data-suffix={st.suffix || ''}>0{st.suffix || ''}</div><p>{st.label}</p></div>)}</div>
             )}
           </div>
         ))}

@@ -109,6 +109,26 @@ docs.push({
     card('🎧', 'Soporte y capacitación', 'Centro de ayuda con personal dedicado para soporte técnico, configuración individual por cliente y asistencia en alertas.', 'Asistencia dedicada'),
   ]),
 
+  platformLabel: 'Página web y app',
+  platformTitle: 'Toda tu operación en una sola pantalla.',
+  platformText:
+    'Personaliza y administra tu operación logística. Crea automatizaciones y obtén reportes configurables mediante nuestra plataforma web, app (iOS y Android), WebApp y Agente de IA. Recibe todas tus notificaciones en un solo lugar.',
+  platformFeatures: withKeys([
+    card('📦', 'Gestiona tus activos', 'Distribución de terminales, estadísticas de alertas y estado de cada dispositivo.'),
+    card('📍', 'Ubicación en vivo', 'Trayectoria, paradas y posición de cada activo en el mapa en tiempo real.'),
+    card('🛡️', 'Geocercas', 'Crea zonas para mantener tus activos en un solo lugar y recibir alertas de entrada y salida.'),
+    card('📈', 'Reportes de temperatura y humedad', 'Gráficas históricas y evidencia descargable para auditorías.'),
+    card('🔔', 'App para alertas', 'CargoVIU para iOS y Android: notificaciones al instante donde estés.'),
+    card('🤖', 'Agente de IA', 'Pregunta en lenguaje natural y obtén información accionable de tu operación.'),
+  ]),
+  platformMetrics: withKeys([
+    spec('Batería', '51 %'),
+    spec('Temperatura', '22.3 °C'),
+    spec('Humedad', '21.6 %'),
+    spec('Luz', '440 lux'),
+    spec('Aceleración', '1036.88 mg'),
+  ]),
+
   productsTitle: 'Productos para cada necesidad',
   productsText:
     'Desde el dispositivo multisensor para carga de alto valor hasta etiquetas adhesivas y rastreadores Bluetooth.',
@@ -321,6 +341,24 @@ industry('cross-border-usmca', {
   ]),
   order: 6,
 })
+
+// Tarjetas destacadas y cifras por industria (presentación comercial)
+const extra = {
+  'industry-manufactura-alto-valor': { highlight: { icon: '🛡️', title: 'Protección máxima de carga', text: 'Seguridad y trazabilidad verificada durante todo el traslado.' } },
+  'industry-alimentos-perecederos': { highlight: { icon: '🌡️', title: 'Cadena de frío bajo control', text: 'Actúa antes de que el producto salga del rango crítico.' } },
+  'industry-cadena-de-frio-farmaceutica': {
+    highlight: { icon: '💊', title: 'Custodia auditada grado a grado', text: 'Evidencia completa para calidad, auditoría y cumplimiento normativo.' },
+    stats: withKeys([
+      { _type: 'stat', value: 95, suffix: '%', label: 'Reducción de excursiones de temperatura' },
+      { _type: 'stat', value: 92, suffix: '%', label: 'Disminución de incidentes de robo' },
+      { _type: 'stat', value: 340, suffix: '%', label: 'ROI estimado en 18 meses' },
+    ]),
+  },
+  'industry-operadores-logisticos-3pl': { highlight: { icon: '🏬', title: 'Visibilidad como servicio', text: 'Añade valor y retención a tu cartera logística con tecnología de punta.' } },
+  'industry-retail-distribucion': { highlight: { icon: '📦', title: 'Entregas a tiempo y completas', text: 'Acelera los índices OTIF reduciendo tiempos de espera y aclaración de mercancías.' } },
+  'industry-cross-border-usmca': { highlight: { icon: '🛃', title: 'Control total en aduana y carretera', text: 'Evidencia en tiempo real para cada cruce fronterizo.' } },
+}
+for (const d of docs) if (extra[d._id]) Object.assign(d, extra[d._id])
 
 // ───────────────────────── VIDEOS (sin archivo: el cliente los carga desde el panel)
 const video = (id, order, title, description) =>

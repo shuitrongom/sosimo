@@ -41,6 +41,12 @@ const others = all.filter((x: any) => x.slug !== i.slug)
           <ul class="blist" style="max-width:820px">{i.benefits.map((b: any) => <li><b>{b.title}</b><span>{b.text}</span></li>)}</ul>
         </>
       )}
+      {i.highlight?.title && (
+        <div class="hl-card" style="max-width:820px;margin-top:32px"><div class="ic">{i.highlight.icon}</div><div><b>{i.highlight.title}</b><span>{i.highlight.text}</span></div></div>
+      )}
+      {(i.stats || []).length > 0 && (
+        <div class="istats" style="max-width:820px;margin-top:32px">{i.stats.map((st: any) => <div><div class="num grad" data-count={st.value} data-suffix={st.suffix || ''}>0{st.suffix || ''}</div><p>{st.label}</p></div>)}</div>
+      )}
     </div>
   </section>
 
