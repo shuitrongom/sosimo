@@ -75,6 +75,22 @@ npm run preview
 
 ## Paso 4 · Publicar el administrador
 
+Hay dos lugares posibles. En ambos el **contenido** vive en Sanity; solo cambia dónde se abre el panel.
+
+**Opción 2 · En su propio dominio: `admin.sosimosm.com` (Cloudflare Pages, gratis)**
+1. Cloudflare → Workers & Pages → Create → Pages → Connect to Git → mismo repo.
+2. Nombre del proyecto `sosimo-admin` · Root directory `studio` · Build command `npm run build` · Output `dist` · variable `NODE_VERSION` = `22`.
+3. Custom domains → `admin.sosimosm.com` (en Squarespace: CNAME `admin` → `sosimo-admin.pages.dev`).
+4. Permite ese dominio en Sanity (si no, el panel no puede iniciar sesión):
+   ```cmd
+   cd c:\Users\Serch\Documents\sosimo\sitio\studio
+   npx sanity cors add https://admin.sosimosm.com --credentials
+   npx sanity cors add https://sosimo-admin.pages.dev --credentials
+   ```
+   (`studio/static/_redirects` ya está incluido para que funcionen todas las rutas del panel.)
+
+**Opción 1 · En Sanity (lo más simple): `sosimo.sanity.studio`**
+
 ```cmd
 cd c:\Users\Serch\Documents\sosimo\sitio\studio
 npm run deploy
