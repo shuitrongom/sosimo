@@ -157,26 +157,54 @@ if (bg?.dataset.src && !matchMedia('(prefers-reduced-motion: reduce)').matches) 
     ; ('requestIdleCallback' in window ? (window as any).requestIdleCallback(go) : setTimeout(go, 800))
 }
 
-/* Video principal: arranca solo y en silencio cuando aparece en pantalla (como un banner) */
-$$('[data-autoplay]').forEach((frame) => {
-  const info = JSON.parse(frame.dataset.autoplay || '{}')
-  const io2 = new IntersectionObserver((es, o) => {
-    if (!es[0].isIntersecting) return
-    o.disconnect()
-    let el: HTMLElement
+/* Videos: banner que arranca solo y en silencio; el carrusel cambia el video en el mismo banner
+   y «Ver con sonido» activa el audio ahí mismo, sin abrir ventana. */
+$$('[data-cinema]').forEach((sec) => {
+  const frame = $('[data-autoplay]', sec)
+  if (!frame) return
+  const soundBtn = $<HTMLButtonElement>('[data-cinema-sound]', sec)
+  const soundLbl = $('[data-sound-label]', sec)
+  const titleEl = $('[data-cinema-title]', sec)
+  const descEl = $('[data-cinema-desc]', sec)
+  let info = JSON.parse(frame.dataset.autoplay || '{}')
+  let media: HTMLIFrameElement | HTMLVideoElement | null = null
+  let sound = false
+
+  // Órdenes al reproductor (API de YouTube / Vimeo por postMessage, o <video> directo)
+  const post = (msg: object) => {
+    if (media instanceof HTMLIFrameElement) media.contentWindow?.postMessage(JSON.stringify(msg), '*')
+  }
+  const yt = (func: string, args: unknown[] = []) => post({ event: 'command', func, args })
+  const vm = (method: string, value?: unknown) => post({ method, value })
+  const applySound = () => {
+    if (media instanceof HTMLVideoElement) {
+      media.muted = !sound
+      if (sound) media.volume = 1
+      media.play().catch(() => { })
+    } else if (info.kind === 'youtube') {
+      if (sound) { yt('unMute'); yt('setVolume', [100]); yt('playVideo') } else yt('mute')
+    } else if (info.kind === 'vimeo') {
+      if (sound) { vm('setVolume', 1); vm('setMuted', false); vm('play') } else vm('setMuted', true)
+    }
+    frame.classList.toggle('sound', sound)
+    soundBtn?.setAttribute('aria-pressed', String(sound))
+    if (soundLbl) soundLbl.textContent = sound ? 'Silenciar' : 'Ver con sonido'
+  }
+
+  const mount = () => {
+    media?.remove()
+    let el: HTMLIFrameElement | HTMLVideoElement
     if (info.kind === 'youtube') {
       const f = document.createElement('iframe')
-      // youtube.com (no nocookie) + referrer: YouTube bloquea los Shorts embebidos sin ellos
-      f.src = `https://www.youtube.com/embed/${info.id}?autoplay=1&mute=1&loop=1&playlist=${info.id}&controls=0&rel=0&playsinline=1&enablejsapi=0&origin=${encodeURIComponent(location.origin)}`
+      // youtube.com + referrer: YouTube bloquea los Shorts embebidos sin ellos; enablejsapi para el sonido
+      f.src = `https://www.youtube.com/embed/${info.id}?autoplay=1&mute=1&loop=1&playlist=${info.id}&controls=0&rel=0&playsinline=1&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`
       f.allow = 'autoplay; encrypted-media; picture-in-picture'
       f.referrerPolicy = 'strict-origin-when-cross-origin'
-      f.title = 'Video'
       el = f
     } else if (info.kind === 'vimeo') {
       const f = document.createElement('iframe')
-      f.src = `https://player.vimeo.com/video/${info.id}?autoplay=1&muted=1&loop=1&background=1`
+      f.src = `https://player.vimeo.com/video/${info.id}?autoplay=1&muted=1&loop=1&controls=0&title=0&byline=0&portrait=0`
       f.allow = 'autoplay; fullscreen'
-      f.title = 'Video'
       el = f
     } else {
       const v = document.createElement('video')
@@ -184,12 +212,66 @@ $$('[data-autoplay]').forEach((frame) => {
       v.play().catch(() => { })
       el = v
     }
+    el.title = 'Video'
     el.className = 'cinema-media'
+    // Si el usuario ya activó el sonido, el video nuevo también suena cuando termina de cargar
+    el.addEventListener('load', () => { if (sound) setTimeout(applySound, 400) })
+    media = el
+    frame.classList.remove('on')
+    frame.classList.toggle('vert', !!info.vertical)
     frame.prepend(el)
-    setTimeout(() => frame.classList.add('on'), 600)
+    setTimeout(() => frame.classList.add('on'), 700)
+  }
+
+  const io2 = new IntersectionObserver((es, o) => {
+    if (!es[0].isIntersecting) return
+    o.disconnect()
+    mount()
   }, { rootMargin: '200px' })
   io2.observe(frame)
+
+  soundBtn?.addEventListener('click', () => {
+    if (!media) mount()
+    sound = !sound
+    applySound()
+  })
+
+  // Miniaturas del carrusel
+  const thumbs = $$<HTMLElement>('[data-cinema-pick]', sec)
+  thumbs.forEach((t) =>
+    t.addEventListener('click', () => {
+      const d = JSON.parse(t.dataset.cinemaPick || '{}')
+      if (!d.info) return
+      info = d.info
+      thumbs.forEach((x) => { x.classList.toggle('on', x === t); x.setAttribute('aria-current', String(x === t)) })
+      if (titleEl) titleEl.textContent = d.title || ''
+      if (descEl) { descEl.textContent = d.desc || ''; descEl.hidden = !d.desc }
+      $$<HTMLImageElement>('.cinema-bg, .cinema-poster', frame).forEach((im) => {
+        if (d.info.thumb) { im.src = d.info.thumb; im.hidden = false } else im.hidden = true
+      })
+      mount()
+      if (track) track.scrollTo({ left: t.offsetLeft - track.offsetLeft - 8, behavior: 'smooth' })
+      frame.scrollIntoView({ behavior: reduceMotionPref() ? 'auto' : 'smooth', block: 'nearest' })
+    }),
+  )
+
+  // Flechas del carrusel
+  const track = $('.vcar-track', sec)
+  const step = (dir: number) => track?.scrollBy({ left: dir * Math.max(240, track.clientWidth * 0.8), behavior: 'smooth' })
+  $('[data-vcar-prev]', sec)?.addEventListener('click', () => step(-1))
+  $('[data-vcar-next]', sec)?.addEventListener('click', () => step(1))
+  const navState = () => {
+    if (!track) return
+    const max = track.scrollWidth - track.clientWidth - 2
+    sec.classList.toggle('vcar-fits', max <= 0)
+    $('[data-vcar-prev]', sec)?.toggleAttribute('disabled', track.scrollLeft <= 2)
+    $('[data-vcar-next]', sec)?.toggleAttribute('disabled', track.scrollLeft >= max)
+  }
+  track?.addEventListener('scroll', navState, { passive: true })
+  addEventListener('resize', navState)
+  navState()
 })
+function reduceMotionPref() { return matchMedia('(prefers-reduced-motion: reduce)').matches }
 
 /* ═════════ Capa "wow" ═════════ */
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches

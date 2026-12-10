@@ -16,9 +16,8 @@ const homeVideos = videos
   .filter((v: any) => v.showOnHome !== false && v.src)
   .map((v: any) => ({...v, info: videoInfo(v.src)}))
   .filter((v: any) => v.info)
+// El primero arranca en el banner; todos (sin límite) aparecen en el carrusel de abajo
 const mainVideo = homeVideos[0]
-// Todos los demás videos publicados aparecen debajo, sin límite: 1, 5 o 20, los que se carguen
-const restVideos = homeVideos.slice(1)
 const link = (c?: {link?: string}) => c?.link || '#'
 // El título de portada se anima palabra por palabra
 const words = (t?: string) => (t || '').split(/\s+/).filter(Boolean)
@@ -97,21 +96,44 @@ const ogImage = h.seo?.ogImage ? img(h.seo.ogImage, 1200, 630) : undefined
     </div>
   )}
 
-  <!-- ═════════ VIDEO PRINCIPAL (se reproduce solo, en silencio, como banner) ═════════ -->
+  <!-- ═════════ VIDEOS: banner ancho (se reproduce solo, en silencio) + carrusel con todos los videos ═════════ -->
   {mainVideo && (
-    <section class={`cinema${mainVideo.info.vertical ? ' vert' : ''}`} id="videos">
-      <div class="wrap cinema-in">
-        <div class="cinema-txt rv">
-          <div class="lab">Videos</div>
-          <h2 class="h2">{h.videosTitle}</h2>
-          {h.videosText && <p class="sub">{h.videosText}</p>}
-          <p class="cinema-now"><span class="live">Reproduciendo</span> {mainVideo.title}</p>
-          <div class="btns"><button class="btn p" type="button" data-video-src={mainVideo.src} data-video-title={mainVideo.title}><span class="pl"></span>Ver con sonido</button></div>
+    <section class="cinema wide" id="videos" data-cinema>
+      <div class="wrap">
+        <div class={`cinema-frame rv${mainVideo.info.vertical ? ' vert' : ''}`} data-autoplay={JSON.stringify(mainVideo.info)}>
+          {mainVideo.info.thumb && <img class="cinema-bg" src={mainVideo.info.thumb} alt="" loading="lazy" />}
+          {mainVideo.info.thumb && <img class="cinema-poster" src={mainVideo.info.thumb} alt="" loading="lazy" />}
+          <div class="cinema-ov">
+            <div class="lab">Videos</div>
+            <h2 class="h2">{h.videosTitle}</h2>
+            <p class="cinema-now"><span class="live">Reproduciendo</span> <b data-cinema-title>{mainVideo.title}</b></p>
+            <p class="cinema-desc" data-cinema-desc hidden={!(mainVideo.description || h.videosText)}>{mainVideo.description || h.videosText}</p>
+            <div class="btns">
+              <button class="btn p" type="button" data-cinema-sound aria-pressed="false"><span class="pl"></span><span data-sound-label>Ver con sonido</span></button>
+            </div>
+          </div>
         </div>
-        <div class="cinema-frame rv" data-autoplay={JSON.stringify(mainVideo.info)}>
-          {mainVideo.info.thumb && <img src={mainVideo.info.thumb} alt="" loading="lazy" />}
-          <div class="cinema-hud" aria-hidden="true"><span>● REC</span><span>{mainVideo.title}</span></div>
-        </div>
+        {homeVideos.length > 1 && (
+          <div class="vcar rv" data-vcar>
+            <button class="vcar-nav prev" type="button" aria-label="Videos anteriores" data-vcar-prev>‹</button>
+            <div class="vcar-track" role="list">
+              {homeVideos.map((v: any, n: number) => (
+                <button
+                  class={`vthumb${n === 0 ? ' on' : ''}`}
+                  type="button"
+                  role="listitem"
+                  aria-current={n === 0 ? 'true' : 'false'}
+                  data-cinema-pick={JSON.stringify({info: v.info, title: v.title, desc: v.description || h.videosText || ''})}
+                >
+                  {v.info.thumb ? <img src={v.info.thumb} alt="" loading="lazy" /> : <span class="vbg"></span>}
+                  <span class="vthumb-t"><span class="vp"></span><b>{v.title}</b></span>
+                  <span class="vthumb-now">Reproduciendo</span>
+                </button>
+              ))}
+            </div>
+            <button class="vcar-nav next" type="button" aria-label="Más videos" data-vcar-next>›</button>
+          </div>
+        )}
       </div>
     </section>
   )}
@@ -318,24 +340,6 @@ const ogImage = h.seo?.ogImage ? img(h.seo.ogImage, 1200, 630) : undefined
             )}
           </div>
         ))}
-      </div>
-    </section>
-  )}
-
-  <!-- ═════════ VIDEOS ═════════ -->
-  {restVideos.length > 0 && (
-    <section class="s" id="mas-videos">
-      <div class="wrap">
-        <div class="lab rv">Más videos</div>
-        <h2 class="h2 rv">Conoce cada detalle.</h2>
-        <div class="vgrid">
-          {restVideos.map((v: any) => (
-            <button class={`vcard rv${v.info.vertical ? ' tall' : ''}`} type="button" data-video-src={v.src} data-video-title={v.title}>
-              {v.info.thumb ? <img src={v.info.thumb} alt="" loading="lazy" /> : <span class="vbg"></span>}
-              <span class="vov"><span class="vp"></span><b>{v.title}</b>{v.description && <span>{v.description}</span>}</span>
-            </button>
-          ))}
-        </div>
       </div>
     </section>
   )}
