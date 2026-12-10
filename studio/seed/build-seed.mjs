@@ -78,11 +78,10 @@ docs.push({
     card('📈', 'Información precisa', 'Datos de ubicación y estado de sus envíos en todo momento.', 'Ubicación y estado en vivo'),
   ]),
 
-  viewerLabel: 'El dispositivo',
-  viewerTitle: 'Conoce el equipo. Gíralo con tu dedo.',
-  viewerText:
-    'Arrastra en cualquier dirección para ver el dispositivo desde todos los ángulos. Activa «Sensores» para ver qué mide cada punto.',
-  featuredProduct: { _type: 'reference', _ref: 'product-dispositivo-iot' },
+  viewerLabel: 'Productos',
+  viewerTitle: 'Conoce el catálogo. Gíralo con tu dedo.',
+  viewerText: 'Arrastra para ver cada producto desde todos los ángulos y elige otro en la lista de abajo.',
+  featuredProduct: { _type: 'reference', _ref: 'product-sosimo-sticker-plus', _weak: true },
 
   capsTitle: 'Seis capacidades, un solo dispositivo.',
   capsText:
@@ -135,7 +134,7 @@ docs.push({
 
   productsTitle: 'Productos para cada necesidad',
   productsText:
-    'Desde el dispositivo multisensor para carga de alto valor hasta etiquetas adhesivas y rastreadores Bluetooth.',
+    'Catálogo de Soluciones GPS: etiquetas adhesivas y rastreadores Bluetooth.',
   industriesTitle: 'Una solución, seis industrias.',
   industriesText: 'Casos de uso donde la visibilidad en tiempo real reduce pérdidas, mermas y reclamos.',
   videosTitle: 'Míralo en acción.',
@@ -158,38 +157,6 @@ docs.push({
 // ───────────────────────── PRODUCTOS
 const product = (id, o) => docs.push({ _id: `product-${id}`, _type: 'product', slug: { _type: 'slug', current: id }, featured: true, ...o })
 
-product('dispositivo-iot', {
-  name: 'Dispositivo IoT multisensor CARGOVIU®',
-  category: 'tracker',
-  tagline: 'Hardware multisensor para transporte de activos y carga',
-  description:
-    'Dispositivo de posicionamiento inteligente especialmente diseñado para la gestión del transporte de activos y carga.\n\nSe adhiere directamente al pallet, bulto o contenedor del embarque antes de salir del almacén o fábrica y transmite de forma constante a la nube: temperatura, humedad relativa, coordenadas geográficas, golpes y apertura de luz.',
-  highlights: [
-    'Ubicación con LBS, WiFi, Bluetooth y GPS opcional',
-    'Temperatura de -18 °C a +50 °C y humedad de 0 a 100 %',
-    'Detección de apertura no autorizada por luminosidad',
-    'Alerta inmediata ante jammer o inhibidor de señal',
-    'Acelerómetro de 3 ejes para detectar golpes',
-  ],
-  order: 1,
-  images: photos(['dispositivo-iot.jpg', 'Dispositivo IoT CARGOVIU® con su etiqueta']),
-  hotspots: withKeys([
-    hs('Luminosidad', 'Apertura no autorizada', 0.55, 0.85),
-    hs('Ubicación', 'LBS · WiFi · Bluetooth · GPS', -0.55, 0.32),
-    hs('Temperatura y humedad', '-18 °C a +50 °C · 0–100 %', 0.55, -0.1),
-    hs('Impacto', 'Acelerómetro de 3 ejes', -0.55, -0.55),
-    hs('Anti-jammer', 'Alerta de inhibidor de señal', 0.55, -0.85),
-  ]),
-  specs: withKeys([
-    spec('Ubicación', 'LBS, WiFi, Bluetooth, GPS opcional'),
-    spec('Temperatura', '-18 °C a +50 °C'),
-    spec('Humedad', '0 – 100 %'),
-    spec('Luminosidad', 'Detección de apertura de puerta o contenedor'),
-    spec('Impacto', 'Acelerómetro de 3 ejes'),
-    spec('Jammer', 'Alerta de inhibidor de señal activo'),
-  ]),
-})
-
 product('sosimo-sticker-plus', {
   name: 'SOSIMO Sticker Plus',
   category: 'sticker',
@@ -198,7 +165,7 @@ product('sosimo-sticker-plus', {
     'Etiqueta adhesiva de fácil colocación en paquetes y superficies planas. Encendido rápido mediante pestaña despegable.',
   highlights: ['BLE 5.0 con cobertura de 80+ metros', 'Batería de 12 meses', 'Alertas por sonido, geocerca e historial'],
   recommendedUse: 'Gestión logística · Cadena de suministro · Paquetes',
-  order: 2,
+  order: 1,
   images: photos(['sticker-plus.jpg', 'SOSIMO Sticker Plus, localizador GPS adhesivo']),
   specs: withKeys([
     spec('Dimensiones', '95 × 65 × 1.7 mm'),
@@ -218,7 +185,7 @@ product('sosimo-sticker', {
   description:
     'Adhesivo diseñado con tecnología flexible para superficies curvas. Incluye batería ecológica apta para transporte aéreo.',
   highlights: ['Batería ecológica apta para aviones (40 días de uso)', 'Bluetooth 5.3 BLE hasta 70 metros libres', 'Historial de ruta en app o web'],
-  order: 3,
+  order: 2,
   images: photos(['sticker.jpg', 'SOSIMO Sticker, etiqueta ultra flexible']),
   specs: withKeys([
     spec('Medidas y peso', '65 × 56 mm (4 g)'),
@@ -258,7 +225,7 @@ product('sosimo-keyring', {
   highlights: ['Alerta de perímetro', 'Batería de hasta 2 años', 'Compatible con Android e iOS'],
   recommendedUse: 'Mascotas · Objetos personales',
   featured: true,
-  order: 5,
+  order: 3,
   images: photos(
     ['keyring.jpg', 'SOSIMO KeyRing'],
     ['keyring-mascotas.jpg', 'Mascotas'],
@@ -389,8 +356,8 @@ faq(5, '¿Sirve para cadena de frío?', 'Sí. Mide temperatura de -18 °C a +50 
 faq(6, '¿Cómo me avisan si algo sale mal?', 'La plataforma envía alertas inmediatas ante desviaciones de ruta, aperturas no autorizadas, golpes o temperaturas fuera de rango. Las notificaciones se reciben en un solo lugar: plataforma web y app para iOS y Android.', ['alerta', 'aviso', 'notificacion', 'avisan'])
 faq(7, '¿Tienen app o plataforma web?', 'Sí. Puedes ver la ubicación y el estado de tus activos en la plataforma web, la app (iOS y Android), la WebApp y con el Agente de IA. También puedes crear geocercas, automatizaciones y reportes configurables.', ['app', 'aplicacion', 'plataforma', 'web', 'dashboard', 'tablero'])
 faq(8, '¿Qué es el Agente AI CARGOVIU®?', 'Es inteligencia artificial que visualiza consultas en la nube y convierte datos logísticos en información accionable.', ['ia', 'inteligencia artificial', 'agente', 'ai'])
-faq(9, '¿Qué productos ofrecen?', 'Contamos con el dispositivo IoT multisensor CARGOVIU®, SOSIMO Sticker Plus, SOSIMO Sticker, SOSIMO Magnet y SOSIMO KeyRing. Puedes verlos con sus especificaciones en la sección de Productos.', ['productos', 'catalogo', 'modelos', 'sticker', 'magnet', 'keyring', 'llavero'])
-faq(10, '¿Cuánto dura la batería?', 'Depende del modelo. Sticker Plus: hasta 12 meses. Sticker: batería ecológica apta para avión (40 días de uso). Magnet y KeyRing: hasta 2 años. Para el dispositivo multisensor, consulta con un asesor según tu intervalo de reporte.', ['bateria', 'duracion', 'dura', 'carga'])
+faq(9, '¿Qué productos ofrecen?', 'Nuestro Catálogo de Soluciones GPS incluye SOSIMO Sticker Plus, SOSIMO Sticker, SOSIMO KeyRing y SOSIMO Magnet. Puedes verlos con sus especificaciones en la sección de Productos.', ['productos', 'catalogo', 'modelos', 'sticker', 'magnet', 'keyring', 'llavero'])
+faq(10, '¿Cuánto dura la batería?', 'Depende del modelo. Sticker Plus: hasta 12 meses. Sticker: batería ecológica apta para avión (40 días de uso). Magnet y KeyRing: hasta 2 años.', ['bateria', 'duracion', 'dura', 'carga'])
 faq(11, '¿Para qué industrias funciona?', 'Manufactura y alto valor, alimentos perecederos, cadena de frío farmacéutica, operadores logísticos (3PL), retail y distribución, y cross-border / USMCA.', ['industrias', 'sectores', 'casos de uso', 'quien lo usa'])
 faq(12, '¿Cómo agendo una Discovery Session?', 'Escríbenos por WhatsApp o correo, o llena el formulario de contacto de esta página. Un asesor te contactará para entender tu operación y recomendar la solución adecuada.', ['agendar', 'cita', 'demo', 'demostracion', 'reunion', 'contacto', 'cotizar', 'precio', 'costo'])
 faq(13, '¿Cómo contacto a un asesor?', 'Puedes hablar con Víctor Luna (55 3888 5928, Victor.lunaont@sosimosm.com) o con Mario Plata (55 6963 8950, mario.plata@sosimosm.com).', ['telefono', 'correo', 'whatsapp', 'asesor', 'hablar', 'llamar'])

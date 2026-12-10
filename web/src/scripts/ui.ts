@@ -115,7 +115,7 @@ const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&
 function embed(src: string): string {
   let m: RegExpMatchArray | null
   if ((m = src.match(/(?:youtu\.be\/|[?&]v=|embed\/|shorts\/)([\w-]{11})/)))
-    return `<iframe src="https://www.youtube.com/embed/${m[1]}?autoplay=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="Video"></iframe>`
+    return `<iframe src="https://www.youtube.com/embed/${m[1]}?autoplay=1&rel=0&playsinline=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen title="Video"></iframe>`
   if ((m = src.match(/vimeo\.com\/(?:video\/)?(\d+)/)))
     return `<iframe src="https://player.vimeo.com/video/${m[1]}?autoplay=1" allow="autoplay; fullscreen" allowfullscreen title="Video"></iframe>`
   if (/^https:\/\//i.test(src)) return `<video src="${esc(src)}" controls autoplay playsinline></video>`
@@ -166,8 +166,10 @@ $$('[data-autoplay]').forEach((frame) => {
     let el: HTMLElement
     if (info.kind === 'youtube') {
       const f = document.createElement('iframe')
-      f.src = `https://www.youtube-nocookie.com/embed/${info.id}?autoplay=1&mute=1&loop=1&playlist=${info.id}&controls=0&rel=0&playsinline=1&modestbranding=1`
+      // youtube.com (no nocookie) + referrer: YouTube bloquea los Shorts embebidos sin ellos
+      f.src = `https://www.youtube.com/embed/${info.id}?autoplay=1&mute=1&loop=1&playlist=${info.id}&controls=0&rel=0&playsinline=1&enablejsapi=0&origin=${encodeURIComponent(location.origin)}`
       f.allow = 'autoplay; encrypted-media; picture-in-picture'
+      f.referrerPolicy = 'strict-origin-when-cross-origin'
       f.title = 'Video'
       el = f
     } else if (info.kind === 'vimeo') {

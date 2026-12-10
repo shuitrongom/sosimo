@@ -62,7 +62,7 @@ export const homePage = defineType({
     f('viewerLabel', 'Etiqueta de la sección', 'string', undefined, G('viewer')),
     f('viewerTitle', 'Título', 'string', undefined, G('viewer')),
     f('viewerText', 'Texto', 'text', undefined, G('viewer', { rows: 3 })),
-    f('featuredProduct', 'Producto que se muestra en 3D en el inicio', 'reference', 'Elige cuál de tus productos se puede girar en esta sección. Su modelo 3D se carga en «Productos».', G('viewer', { to: [{ type: 'product' }] })),
+    f('featuredProduct', 'Producto que se muestra en 3D en el inicio', 'reference', 'Elige cuál de tus productos se puede girar en esta sección. Su modelo 3D se carga en «Productos».', G('viewer', { to: [{ type: 'product' }], weak: true })),
 
     // ───────── 4 · CAPACIDADES
     f('capsTitle', 'Título de la lista', 'string', undefined, G('caps')),

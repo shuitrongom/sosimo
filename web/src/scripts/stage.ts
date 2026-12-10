@@ -244,7 +244,13 @@ export async function initStage(root: HTMLElement) {
   }
 
   // Interacción
+  // En celular: el dedo gira solo de lado (lo vertical es para bajar la página),
+  // y al soltar el producto se endereza y retoma el giro automático.
+  let touch = false, wasAuto = auto, idle = 0
   canvas.addEventListener('pointerdown', (e) => {
+    clearTimeout(idle)
+    touch = e.pointerType !== 'mouse'
+    if (!dragging) wasAuto = auto || wasAuto
     dragging = true; goalYaw = goalPitch = null; auto = false
     lastX = e.clientX; lastY = e.clientY; lastT = performance.now()
     canvas.setPointerCapture(e.pointerId)
@@ -255,9 +261,15 @@ export async function initStage(root: HTMLElement) {
     const dx = e.clientX - lastX, dy = e.clientY - lastY, now = performance.now(), f = 16 / Math.max(1, now - lastT)
     lastX = e.clientX; lastY = e.clientY; lastT = now
     yaw += dx * 0.011; vel = dx * 0.011 * f
-    pitch = clamp(pitch + dy * 0.011, -PMAX, PMAX); vp = dy * 0.011 * f
+    if (!touch) { pitch = clamp(pitch + dy * 0.011, -PMAX, PMAX); vp = dy * 0.011 * f }
   })
-  const end = () => (dragging = false)
+  const end = () => {
+    if (!dragging) return
+    dragging = false
+    if (touch) { vp = 0; goalPitch = basePitch }
+    clearTimeout(idle)
+    if (wasAuto) idle = window.setTimeout(() => { if (!dragging && !sensors) { auto = true; wasAuto = false; goalPitch = basePitch; refresh() } }, 2500)
+  }
   canvas.addEventListener('pointerup', end)
   canvas.addEventListener('pointercancel', end)
   canvas.addEventListener('keydown', (e) => {
@@ -270,7 +282,7 @@ export async function initStage(root: HTMLElement) {
   })
   btns.forEach((b) => b.addEventListener('click', () => {
     const v = b.dataset.v
-    hideHint()
+    hideHint(); clearTimeout(idle); wasAuto = false
     if (v === 'a') { auto = !auto; sensors = false; goalYaw = goalPitch = null }
     else if (v === 's') { sensors = !sensors; if (sensors) { auto = false; go(0) } }
     else { auto = false; sensors = false; go(Number(v)) }
