@@ -96,45 +96,59 @@ const ogImage = h.seo?.ogImage ? img(h.seo.ogImage, 1200, 630) : undefined
     </div>
   )}
 
-  <!-- ═════════ VIDEOS: banner ancho (se reproduce solo, en silencio) + carrusel con todos los videos ═════════ -->
+  <!-- ═════════ VIDEOS: pantalla de cine a lo ancho (arranca sola, en silencio) + carrusel 3D con todos los videos ═════════ -->
   {mainVideo && (
     <section class="cinema wide" id="videos" data-cinema>
       <div class="wrap">
-        <div class={`cinema-frame rv${mainVideo.info.vertical ? ' vert' : ''}`} data-autoplay={JSON.stringify(mainVideo.info)}>
-          {mainVideo.info.thumb && <img class="cinema-bg" src={mainVideo.info.thumb} alt="" loading="lazy" />}
-          {mainVideo.info.thumb && <img class="cinema-poster" src={mainVideo.info.thumb} alt="" loading="lazy" />}
-          <div class="cinema-ov">
+        <div class="cinema-head">
+          <div class="rv">
             <div class="lab">Videos</div>
             <h2 class="h2">{h.videosTitle}</h2>
+            {h.videosText && <p class="sub">{h.videosText}</p>}
+          </div>
+          <div class="cinema-ctl rv">
             <p class="cinema-now"><span class="live">Reproduciendo</span> <b data-cinema-title>{mainVideo.title}</b></p>
-            <p class="cinema-desc" data-cinema-desc hidden={!(mainVideo.description || h.videosText)}>{mainVideo.description || h.videosText}</p>
-            <div class="btns">
-              <button class="btn p" type="button" data-cinema-sound aria-pressed="false"><span class="pl"></span><span data-sound-label>Ver con sonido</span></button>
-            </div>
+            <p class="cinema-desc" data-cinema-desc hidden={!mainVideo.description}>{mainVideo.description}</p>
+            <button class="btn p" type="button" data-cinema-sound aria-pressed="false"><span class="snd" aria-hidden="true"></span><span data-sound-label>Ver con sonido</span></button>
           </div>
         </div>
-        {homeVideos.length > 1 && (
-          <div class="vcar rv" data-vcar>
-            <button class="vcar-nav prev" type="button" aria-label="Videos anteriores" data-vcar-prev>‹</button>
-            <div class="vcar-track" role="list">
-              {homeVideos.map((v: any, n: number) => (
-                <button
-                  class={`vthumb${n === 0 ? ' on' : ''}`}
-                  type="button"
-                  role="listitem"
-                  aria-current={n === 0 ? 'true' : 'false'}
-                  data-cinema-pick={JSON.stringify({info: v.info, title: v.title, desc: v.description || h.videosText || ''})}
-                >
-                  {v.info.thumb ? <img src={v.info.thumb} alt="" loading="lazy" /> : <span class="vbg"></span>}
-                  <span class="vthumb-t"><span class="vp"></span><b>{v.title}</b></span>
-                  <span class="vthumb-now">Reproduciendo</span>
-                </button>
-              ))}
-            </div>
-            <button class="vcar-nav next" type="button" aria-label="Más videos" data-vcar-next>›</button>
-          </div>
-        )}
       </div>
+
+      <div class="cinema-stage rv">
+        <div class={`cinema-frame${mainVideo.info.vertical ? ' vert' : ''}`} data-autoplay={JSON.stringify(mainVideo.info)}>
+          {mainVideo.info.thumb && <img class="cinema-bg" src={mainVideo.info.thumb} alt="" loading="lazy" />}
+          {mainVideo.info.thumb && <img class="cinema-poster" src={mainVideo.info.thumb} alt="" loading="lazy" />}
+          <span class="cf-corner tl" aria-hidden="true"></span><span class="cf-corner tr" aria-hidden="true"></span>
+          <span class="cf-corner bl" aria-hidden="true"></span><span class="cf-corner br" aria-hidden="true"></span>
+        </div>
+      </div>
+
+      {homeVideos.length > 1 && (
+        <div class="vflow rv" data-vflow aria-roledescription="carrusel" aria-label="Elige un video">
+          <button class="vflow-nav prev" type="button" aria-label="Video anterior" data-vflow-prev>‹</button>
+          <div class="vflow-track" tabindex="0">
+            {homeVideos.map((v: any, n: number) => (
+              <button
+                class={`vfi${n === 0 ? ' on' : ''}`}
+                type="button"
+                aria-current={n === 0 ? 'true' : 'false'}
+                aria-label={`Reproducir: ${v.title}`}
+                data-cinema-pick={JSON.stringify({info: v.info, title: v.title, desc: v.description || ''})}
+              >
+                <span class="vfi-card">
+                  {v.info.thumb ? <img src={v.info.thumb} alt="" loading="lazy" /> : <span class="vbg"></span>}
+                  <span class="vfi-shine" aria-hidden="true"></span>
+                  <span class="vp" aria-hidden="true"></span>
+                  <span class="vfi-now">Reproduciendo</span>
+                </span>
+                <b class="vfi-t">{v.title}</b>
+              </button>
+            ))}
+          </div>
+          <button class="vflow-nav next" type="button" aria-label="Siguiente video" data-vflow-next>›</button>
+          <div class="vflow-dots" aria-hidden="true">{homeVideos.map((_: any, n: number) => <i class={n === 0 ? 'on' : ''}></i>)}</div>
+        </div>
+      )}
     </section>
   )}
 

@@ -197,7 +197,7 @@ $$('[data-cinema]').forEach((sec) => {
     if (info.kind === 'youtube') {
       const f = document.createElement('iframe')
       // youtube.com + referrer: YouTube bloquea los Shorts embebidos sin ellos; enablejsapi para el sonido
-      f.src = `https://www.youtube.com/embed/${info.id}?autoplay=1&mute=1&loop=1&playlist=${info.id}&controls=0&rel=0&playsinline=1&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`
+      f.src = `https://www.youtube.com/embed/${info.id}?autoplay=1&mute=1&loop=1&playlist=${info.id}&controls=0&rel=0&playsinline=1&cc_load_policy=0&iv_load_policy=3&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`
       f.allow = 'autoplay; encrypted-media; picture-in-picture'
       f.referrerPolicy = 'strict-origin-when-cross-origin'
       el = f
@@ -236,40 +236,83 @@ $$('[data-cinema]').forEach((sec) => {
     applySound()
   })
 
-  // Miniaturas del carrusel
-  const thumbs = $$<HTMLElement>('[data-cinema-pick]', sec)
-  thumbs.forEach((t) =>
-    t.addEventListener('click', () => {
-      const d = JSON.parse(t.dataset.cinemaPick || '{}')
-      if (!d.info) return
-      info = d.info
-      thumbs.forEach((x) => { x.classList.toggle('on', x === t); x.setAttribute('aria-current', String(x === t)) })
-      if (titleEl) titleEl.textContent = d.title || ''
-      if (descEl) { descEl.textContent = d.desc || ''; descEl.hidden = !d.desc }
-      $$<HTMLImageElement>('.cinema-bg, .cinema-poster', frame).forEach((im) => {
-        if (d.info.thumb) { im.src = d.info.thumb; im.hidden = false } else im.hidden = true
-      })
-      mount()
-      if (track) track.scrollTo({ left: t.offsetLeft - track.offsetLeft - 8, behavior: 'smooth' })
-      frame.scrollIntoView({ behavior: reduceMotionPref() ? 'auto' : 'smooth', block: 'nearest' })
-    }),
-  )
-
-  // Flechas del carrusel
-  const track = $('.vcar-track', sec)
-  const step = (dir: number) => track?.scrollBy({ left: dir * Math.max(240, track.clientWidth * 0.8), behavior: 'smooth' })
-  $('[data-vcar-prev]', sec)?.addEventListener('click', () => step(-1))
-  $('[data-vcar-next]', sec)?.addEventListener('click', () => step(1))
-  const navState = () => {
-    if (!track) return
-    const max = track.scrollWidth - track.clientWidth - 2
-    sec.classList.toggle('vcar-fits', max <= 0)
-    $('[data-vcar-prev]', sec)?.toggleAttribute('disabled', track.scrollLeft <= 2)
-    $('[data-vcar-next]', sec)?.toggleAttribute('disabled', track.scrollLeft >= max)
+  // Carrusel 3D (coverflow): el video del centro es el que se reproduce en la pantalla de arriba
+  const items = $$<HTMLElement>('[data-cinema-pick]', sec)
+  const dots = $$('.vflow-dots i', sec)
+  const n = items.length
+  let active = 0
+  const layout = () => {
+    const half = Math.floor(n / 2)
+    items.forEach((it, i) => {
+      // Posición relativa al centro, en círculo: con 3 videos quedan izquierda, centro y derecha
+      let d = (i - active + n) % n
+      if (d > half) d -= n
+      if (n === 2 && d !== 0) d = i > active ? 1 : -1
+      it.style.setProperty('--d', String(d))
+      it.style.setProperty('--ad', String(Math.abs(d)))
+      it.style.zIndex = String(20 - Math.abs(d))
+      it.classList.toggle('on', d === 0)
+      it.classList.toggle('far', Math.abs(d) > 2)
+      it.setAttribute('aria-current', String(d === 0))
+      it.tabIndex = Math.abs(d) > 2 ? -1 : 0
+    })
+    dots.forEach((x, i) => x.classList.toggle('on', i === active))
   }
-  track?.addEventListener('scroll', navState, { passive: true })
-  addEventListener('resize', navState)
-  navState()
+  const pick = (i: number) => {
+    active = (i + n) % n
+    const t = items[active]
+    const d = JSON.parse(t?.dataset.cinemaPick || '{}')
+    layout()
+    if (!d.info) return
+    info = d.info
+    if (titleEl) titleEl.textContent = d.title || ''
+    if (descEl) { descEl.textContent = d.desc || ''; descEl.hidden = !d.desc }
+    $$<HTMLImageElement>('.cinema-bg, .cinema-poster', frame).forEach((im) => {
+      if (d.info.thumb) { im.src = d.info.thumb; im.hidden = false } else im.hidden = true
+    })
+    mount()
+  }
+  let swiped = false
+  items.forEach((it, i) => it.addEventListener('click', () => {
+    if (swiped) return
+    if (i === active) frame.scrollIntoView({ behavior: reduceMotionPref() ? 'auto' : 'smooth', block: 'center' })
+    else pick(i)
+  }))
+  $('[data-vflow-prev]', sec)?.addEventListener('click', () => pick(active - 1))
+  $('[data-vflow-next]', sec)?.addEventListener('click', () => pick(active + 1))
+
+  // Deslizar con el dedo o el mouse
+  const track = $('.vflow-track', sec)
+  let sx = 0, sy = 0, dragging = false
+  track?.addEventListener('pointerdown', (e) => { sx = e.clientX; sy = e.clientY; dragging = true }, { passive: true })
+  track?.addEventListener('pointerup', (e) => {
+    if (!dragging) return
+    dragging = false
+    const dx = e.clientX - sx
+    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(e.clientY - sy)) {
+      pick(active + (dx < 0 ? 1 : -1))
+      swiped = true // el deslizamiento no cuenta como clic
+      setTimeout(() => { swiped = false }, 80)
+    }
+  })
+  track?.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight') { e.preventDefault(); pick(active + 1) }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); pick(active - 1) }
+  })
+
+  // Inclinación 3D de la pantalla siguiendo el cursor (solo mouse)
+  const stage = $('.cinema-stage', sec)
+  if (stage && matchMedia('(pointer: fine)').matches && !reduceMotionPref()) {
+    stage.addEventListener('pointermove', (e) => {
+      const r = stage.getBoundingClientRect()
+      const x = (e.clientX - r.left) / r.width - 0.5
+      const y = (e.clientY - r.top) / r.height - 0.5
+      frame.style.setProperty('--rx', `${(-y * 3).toFixed(2)}deg`)
+      frame.style.setProperty('--ry', `${(x * 4).toFixed(2)}deg`)
+    })
+    stage.addEventListener('pointerleave', () => { frame.style.setProperty('--rx', '0deg'); frame.style.setProperty('--ry', '0deg') })
+  }
+  layout()
 })
 function reduceMotionPref() { return matchMedia('(prefers-reduced-motion: reduce)').matches }
 
