@@ -241,20 +241,28 @@ $$('[data-cinema]').forEach((sec) => {
   const dots = $$('.vflow-dots i', sec)
   const n = items.length
   let active = 0
-  const layout = () => {
-    const half = Math.floor(n / 2)
+  // off = desplazamiento mientras se arrastra (en tarjetas, puede ser decimal)
+  const layout = (off = 0) => {
+    const half = n / 2
     items.forEach((it, i) => {
       // Posición relativa al centro, en círculo: con 3 videos quedan izquierda, centro y derecha
-      let d = (i - active + n) % n
-      if (d > half) d -= n
-      if (n === 2 && d !== 0) d = i > active ? 1 : -1
-      it.style.setProperty('--d', String(d))
-      it.style.setProperty('--ad', String(Math.abs(d)))
-      it.style.zIndex = String(20 - Math.abs(d))
-      it.classList.toggle('on', d === 0)
-      it.classList.toggle('far', Math.abs(d) > 2)
-      it.setAttribute('aria-current', String(d === 0))
-      it.tabIndex = Math.abs(d) > 2 ? -1 : 0
+      let d: number
+      if (n === 2) d = (i - active) + off
+      else {
+        d = (((i - active + off) % n) + n) % n
+        if (d > half) d -= n
+      }
+      const ad = Math.abs(d)
+      it.style.setProperty('--d', d.toFixed(3))
+      it.style.setProperty('--ad', ad.toFixed(3))
+      it.style.zIndex = String(Math.round(100 - ad * 10))
+      // las tarjetas que dan la vuelta por atrás se desvanecen
+      it.style.opacity = n > 2 ? String(Math.max(0, Math.min(1, (half + 0.05 - ad) * 2.2))) : ''
+      const on = Math.round(ad * 100) === 0
+      it.classList.toggle('on', on)
+      it.classList.toggle('far', ad > 2.4)
+      it.setAttribute('aria-current', String(on))
+      it.tabIndex = ad > 2 ? -1 : 0
     })
     dots.forEach((x, i) => x.classList.toggle('on', i === active))
   }
@@ -281,20 +289,59 @@ $$('[data-cinema]').forEach((sec) => {
   $('[data-vflow-prev]', sec)?.addEventListener('click', () => pick(active - 1))
   $('[data-vflow-next]', sec)?.addEventListener('click', () => pick(active + 1))
 
-  // Deslizar con el dedo o el mouse
+  // Arrastrar con el mouse o el dedo: las tarjetas siguen al cursor y al soltar se acomoda la más cercana
   const track = $('.vflow-track', sec)
-  let sx = 0, sy = 0, dragging = false
-  track?.addEventListener('pointerdown', (e) => { sx = e.clientX; sy = e.clientY; dragging = true }, { passive: true })
-  track?.addEventListener('pointerup', (e) => {
-    if (!dragging) return
-    dragging = false
-    const dx = e.clientX - sx
-    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(e.clientY - sy)) {
-      pick(active + (dx < 0 ? 1 : -1))
-      swiped = true // el deslizamiento no cuenta como clic
-      setTimeout(() => { swiped = false }, 80)
-    }
+  $$<HTMLImageElement>('img', track || sec).forEach((im) => { im.draggable = false })
+  let sx = 0, sy = 0, dx = 0, down = false, moving = false, pid = -1
+  const cardW = () => (items[0]?.offsetWidth || 300) * 0.75
+  const endDrag = () => {
+    if (!down) return
+    down = false
+    track?.classList.remove('drag')
+    if (pid >= 0 && track?.hasPointerCapture(pid)) track.releasePointerCapture(pid)
+    if (!moving) return
+    moving = false
+    const off = dx / cardW()
+    let steps = Math.round(-off)
+    if (steps === 0 && Math.abs(dx) > 40) steps = dx < 0 ? 1 : -1 // un jalón rápido también cambia
+    swiped = true // el arrastre no cuenta como clic
+    setTimeout(() => { swiped = false }, 120)
+    if (steps) pick(active + steps)
+    else layout()
+  }
+  track?.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0) return
+    // sin esto el navegador enfoca la tarjeta y desplaza la página para "mostrarla" (el carrusel brinca)
+    if (e.pointerType === 'mouse') e.preventDefault()
+    down = true; moving = false; dx = 0; sx = e.clientX; sy = e.clientY; pid = e.pointerId
   })
+  track?.addEventListener('pointermove', (e) => {
+    if (!down) return
+    dx = e.clientX - sx
+    if (!moving) {
+      if (Math.abs(dx) < 6) return
+      // en el celular, si el gesto es vertical se deja hacer scroll de la página
+      if (Math.abs(e.clientY - sy) > Math.abs(dx)) { down = false; return }
+      moving = true
+      track.classList.add('drag')
+      track.setPointerCapture(e.pointerId)
+    }
+    layout(dx / cardW())
+  })
+  track?.addEventListener('pointerup', endDrag)
+  track?.addEventListener('pointercancel', endDrag)
+  track?.addEventListener('lostpointercapture', endDrag)
+
+  // Rueda / trackpad horizontal
+  let wheelLock = 0
+  track?.addEventListener('wheel', (e) => {
+    if (Math.abs(e.deltaX) <= Math.abs(e.deltaY) || Math.abs(e.deltaX) < 20) return
+    e.preventDefault()
+    const now = Date.now()
+    if (now < wheelLock) return
+    wheelLock = now + 450
+    pick(active + (e.deltaX > 0 ? 1 : -1))
+  }, { passive: false })
   track?.addEventListener('keydown', (e) => {
     if (e.key === 'ArrowRight') { e.preventDefault(); pick(active + 1) }
     if (e.key === 'ArrowLeft') { e.preventDefault(); pick(active - 1) }

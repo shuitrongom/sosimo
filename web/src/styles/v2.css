@@ -1251,6 +1251,8 @@ html {
 }
 
 section.cinema.wide {
+  /* clip (no hidden): así el navegador no puede desplazar la sección por dentro al enfocar/arrastrar */
+  overflow: clip;
   padding: clamp(64px, 8vw, 110px) 0 clamp(56px, 7vw, 100px);
   background:
     radial-gradient(ellipse 60% 45% at 50% 55%, rgba(14, 165, 233, .16), transparent 70%),
@@ -1439,10 +1441,37 @@ section.cinema.wide .cinema-frame::after {
   animation: cf-pulse 2.6s ease-in-out infinite;
 }
 
-.cf-corner.tl { top: 12px; left: 12px; border-right: 0; border-bottom: 0; border-top-left-radius: 8px; }
-.cf-corner.tr { top: 12px; right: 12px; border-left: 0; border-bottom: 0; border-top-right-radius: 8px; }
-.cf-corner.bl { bottom: 12px; left: 12px; border-right: 0; border-top: 0; border-bottom-left-radius: 8px; }
-.cf-corner.br { bottom: 12px; right: 12px; border-left: 0; border-top: 0; border-bottom-right-radius: 8px; }
+.cf-corner.tl {
+  top: 12px;
+  left: 12px;
+  border-right: 0;
+  border-bottom: 0;
+  border-top-left-radius: 8px;
+}
+
+.cf-corner.tr {
+  top: 12px;
+  right: 12px;
+  border-left: 0;
+  border-bottom: 0;
+  border-top-right-radius: 8px;
+}
+
+.cf-corner.bl {
+  bottom: 12px;
+  left: 12px;
+  border-right: 0;
+  border-top: 0;
+  border-bottom-left-radius: 8px;
+}
+
+.cf-corner.br {
+  bottom: 12px;
+  right: 12px;
+  border-left: 0;
+  border-top: 0;
+  border-bottom-right-radius: 8px;
+}
 
 @keyframes cf-pulse {
   50% {
@@ -1459,12 +1488,47 @@ section.cinema.wide .cinema-frame::after {
 
 .vflow-track {
   position: relative;
-  height: calc(var(--vw) * 9 / 16 * 1.4);
-  perspective: 1400px;
+  height: calc(var(--vw) * 9 / 16 * 1.45);
+  perspective: 1100px;
+  perspective-origin: 50% 38%;
   transform-style: preserve-3d;
   touch-action: pan-y;
   outline: 0;
   user-select: none;
+  cursor: grab;
+}
+
+.vflow-track.drag {
+  cursor: grabbing;
+}
+
+/* Mientras se arrastra, las tarjetas siguen al cursor sin retraso */
+.vflow-track.drag .vfi {
+  transition: none;
+}
+
+.vfi img {
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+
+/* Piso holográfico bajo el carrusel */
+.vflow::before {
+  content: '';
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  top: calc(var(--vw) * 9 / 16 * .78);
+  height: calc(var(--vw) * .55);
+  pointer-events: none;
+  transform: perspective(700px) rotateX(72deg);
+  transform-origin: 50% 0;
+  background:
+    radial-gradient(ellipse 50% 60% at 50% 30%, rgba(14, 165, 233, .35), transparent 70%),
+    repeating-linear-gradient(90deg, rgba(56, 189, 248, .22) 0 1px, transparent 1px 46px),
+    repeating-linear-gradient(0deg, rgba(56, 189, 248, .22) 0 1px, transparent 1px 46px);
+  -webkit-mask-image: radial-gradient(ellipse 50% 70% at 50% 20%, #000 30%, transparent 75%);
+  mask-image: radial-gradient(ellipse 50% 70% at 50% 20%, #000 30%, transparent 75%);
 }
 
 .vfi {
@@ -1478,8 +1542,9 @@ section.cinema.wide .cinema-frame::after {
   background: none;
   color: inherit;
   cursor: pointer;
-  transform: translateX(calc(var(--d, 0) * var(--vw) * .9)) translateZ(calc(var(--ad, 0) * -280px)) rotateY(calc(var(--d, 0) * -42deg));
-  filter: brightness(calc(1 - var(--ad, 0) * .38));
+  transform-style: preserve-3d;
+  transform: translateX(calc(var(--d, 0) * var(--vw) * .78)) translateZ(calc(var(--ad, 0) * -360px + 60px)) rotateY(calc(var(--d, 0) * -58deg)) rotateX(4deg);
+  filter: brightness(calc(1 - var(--ad, 0) * .42)) saturate(calc(1 - var(--ad, 0) * .3));
   transition: transform .85s cubic-bezier(.2, .8, .2, 1), filter .6s, opacity .6s;
 }
 
@@ -1670,6 +1735,7 @@ section.cinema.wide .cinema-frame::after {
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   section.cinema.wide .cinema-frame,
   .cf-corner {
     animation: none;
@@ -1713,7 +1779,7 @@ section.cinema.wide .cinema-frame::after {
   }
 
   .vfi {
-    transform: translateX(calc(var(--d, 0) * var(--vw) * .62)) translateZ(calc(var(--ad, 0) * -220px)) rotateY(calc(var(--d, 0) * -40deg));
+    transform: translateX(calc(var(--d, 0) * var(--vw) * .6)) translateZ(calc(var(--ad, 0) * -260px + 30px)) rotateY(calc(var(--d, 0) * -52deg)) rotateX(3deg);
   }
 
   .vflow-nav {
