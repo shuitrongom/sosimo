@@ -1,7 +1,7 @@
 // Genera seed/seed.ndjson con el contenido inicial tomado de las presentaciones en PDF de SOSIMO®.
 // Uso:  npm run seed      (genera el archivo y lo importa a Sanity)
 import { writeFileSync } from 'node:fs'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 import { dirname, join } from 'node:path'
 
 let n = 0
@@ -11,6 +11,10 @@ const card = (icon, title, text, tag) => ({ _type: 'iconCard', icon, title, text
 const spec = (label, value) => ({ _type: 'spec', label, value })
 const benefit = (title, text) => ({ _type: 'benefit', title, text })
 const hs = (label, detail, x, y, side = 'front') => ({ _type: 'hotspot', label, detail, x, y, side })
+// Fotos tomadas del PDF oficial (seed/img). Sanity las sube al importar.
+const imgDir = join(dirname(fileURLToPath(import.meta.url)), 'img')
+const photos = (...list) =>
+  withKeys(list.map(([file, alt]) => ({ _type: 'image', _sanityAsset: `image@${pathToFileURL(join(imgDir, file)).href}`, alt })))
 
 const docs = []
 
@@ -167,8 +171,8 @@ product('dispositivo-iot', {
     'Alerta inmediata ante jammer o inhibidor de señal',
     'Acelerómetro de 3 ejes para detectar golpes',
   ],
-  recommendedUse: 'Manufactura de alto valor · Cadena de frío · Cross-border · 3PL · Retail',
   order: 1,
+  images: photos(['dispositivo-iot.jpg', 'Dispositivo IoT CARGOVIU® con su etiqueta']),
   hotspots: withKeys([
     hs('Luminosidad', 'Apertura no autorizada', 0.55, 0.85),
     hs('Ubicación', 'LBS · WiFi · Bluetooth · GPS', -0.55, 0.32),
@@ -192,12 +196,13 @@ product('sosimo-sticker-plus', {
   tagline: 'Localizador GPS adhesivo',
   description:
     'Etiqueta adhesiva de fácil colocación en paquetes y superficies planas. Encendido rápido mediante pestaña despegable.',
-  highlights: ['BLE 5.0 con cobertura de 80+ metros', 'Batería de hasta 12 meses', 'Alertas por sonido, geocerca e historial'],
+  highlights: ['BLE 5.0 con cobertura de 80+ metros', 'Batería de 12 meses', 'Alertas por sonido, geocerca e historial'],
   recommendedUse: 'Gestión logística · Cadena de suministro · Paquetes',
   order: 2,
+  images: photos(['sticker-plus.jpg', 'SOSIMO Sticker Plus, localizador GPS adhesivo']),
   specs: withKeys([
     spec('Dimensiones', '95 × 65 × 1.7 mm'),
-    spec('Batería', '12 meses'),
+    spec('Batería', '12 meses (10 g)'),
     spec('Tipo de batería', 'Li-MnO2 interna, 540 mAh'),
     spec('Conectividad', 'BLE 5.0, cobertura de 80+ metros'),
     spec('Temperatura de operación', '-20 °C a +50 °C'),
@@ -213,8 +218,8 @@ product('sosimo-sticker', {
   description:
     'Adhesivo diseñado con tecnología flexible para superficies curvas. Incluye batería ecológica apta para transporte aéreo.',
   highlights: ['Batería ecológica apta para aviones (40 días de uso)', 'Bluetooth 5.3 BLE hasta 70 metros libres', 'Historial de ruta en app o web'],
-  recommendedUse: 'Envíos aéreos · Superficies curvas · Paquetería',
   order: 3,
+  images: photos(['sticker.jpg', 'SOSIMO Sticker, etiqueta ultra flexible']),
   specs: withKeys([
     spec('Medidas y peso', '65 × 56 mm (4 g)'),
     spec('Grosor', '0.4 mm a 1.2 mm'),
@@ -232,8 +237,9 @@ product('sosimo-magnet', {
   description:
     'Rueda magnética todoterreno para posicionar equipos sensibles o de alto valor. Cuenta con un potente imán para fijarlo de forma segura donde lo necesites. Permite consultar el historial de movimiento mediante una aplicación o URL específica.',
   highlights: ['Potente imán de fijación', 'Batería ecológica de hasta 2 años', 'Instalación sencilla, historial de movimiento y seguimiento continuo'],
-  recommendedUse: 'Equipos sensibles · Maquinaria · Activos de alto valor',
+  recommendedUse: 'Equipos sensibles o de alto valor',
   order: 4,
+  images: photos(['magnet.jpg', 'SOSIMO Magnet, rueda magnética todoterreno']),
   specs: withKeys([
     spec('Peso', '12 g'),
     spec('Batería', 'Iones de zinc-manganeso, 25 mAh, duración de 2 años'),
@@ -250,9 +256,15 @@ product('sosimo-keyring', {
   description:
     'Diseñado para localizar objetos personales extraviados y mantenerte al tanto de tus seres queridos. Su tamaño, similar al de un reloj de pulsera, facilita llevarlo en un cordón o llavero. Funciona con rastreo Bluetooth colaborativo.',
   highlights: ['Alerta de perímetro', 'Batería de hasta 2 años', 'Compatible con Android e iOS'],
-  recommendedUse: 'Mascotas · Objetos personales · Llaves y equipaje',
+  recommendedUse: 'Mascotas · Objetos personales',
   featured: true,
   order: 5,
+  images: photos(
+    ['keyring.jpg', 'SOSIMO KeyRing'],
+    ['keyring-mascotas.jpg', 'Mascotas'],
+    ['keyring-objetos.jpg', 'Objetos personales'],
+    ['keyring-perimetro.jpg', 'Alerta de perímetro'],
+  ),
   specs: withKeys([
     spec('Dimensiones', '38 mm × 9.2 mm'),
     spec('Peso', '12 g'),

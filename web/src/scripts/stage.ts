@@ -312,7 +312,11 @@ export async function initStage(root: HTMLElement) {
       let last = -Infinity
       for (const x of list) {
         const y = Math.max(x.sy, last + GAP)
-        x.pill.style.transform = `translateY(${y - x.sy}px)`
+        // En pantallas angostas el rótulo se recorre para no salirse del visor
+        const pw = x.pill.offsetWidth
+        const x0 = x.left ? x.sx - 20 - pw : x.sx + 20
+        const dx = x0 < 4 ? 4 - x0 : x0 + pw > w - 4 ? w - 4 - (x0 + pw) : 0
+        x.pill.style.transform = `translate(${dx}px,${y - x.sy}px)`
         last = y
       }
     }

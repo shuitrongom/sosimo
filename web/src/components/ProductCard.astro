@@ -11,7 +11,7 @@ const preset = p.previewShape || p.category || 'tracker'
   <div class="im">
     {
       cover ? (
-        <img src={img(cover, 640, 480)} alt={cover.alt || p.name} loading="lazy" width="640" height="480" />
+        <img src={img(cover, 640)} alt={cover.alt || p.name} loading="lazy" width="640" height="480" />
       ) : (
         <>
           <img data-3d-thumb data-preset={preset} alt={`${p.name} (vista 3D ilustrativa)`} width="640" height="480" hidden class="r3d" />

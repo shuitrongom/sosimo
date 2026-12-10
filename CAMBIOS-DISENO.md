@@ -22,3 +22,15 @@ Registro de lo que se cambió y por qué. Si el cliente pide cambios, se parte d
 4. Compilar y revisar en escritorio y celular antes de entregar.
 5. Costo $0/mes (Cloudflare Pages Free + Sanity Free).
 6. Nunca sobrescribir contenido del cliente; respaldar antes de cualquier seed.
+
+## Contenido según PDF oficial (dic)
+- Productos: los 5 del PDF (Dispositivo IoT CARGOVIU®, Sticker Plus, Sticker, Magnet, KeyRing). Se quitó todo "Uso recomendado" que no venía en el PDF.
+- Fotos reales de cada producto tomadas del PDF (studio/seed/img). KeyRing lleva sus 3 fotos de uso: Mascotas, Objetos personales, Alerta de perímetro.
+- Página de producto: sección "Fotos del producto" grande con nombre bajo cada foto. Tarjetas muestran la foto completa (sin recorte).
+- Industrias y cifras 95/92/340 se quedan (vienen de la presentación anterior; el cliente aprobó dejarlas).
+- KeyRing: "rastreo Bluetooth colaborativo" (el PDF dice crowdfunding por error).
+
+## Responsivo (revisado 320 a 1920 px)
+- Ninguna página se sale de la pantalla en 320, 360, 390, 414, 600, 768, 820, 1024, 1280, 1440 y 1920.
+- Arreglos: contactos con QR se apilan en celular, video vertical cabe en pantallas angostas, rótulos de sensores no se salen del visor, brillo de secciones limitado al ancho.
+- Revisión automática: node _tools/overflow.cjs (servidor en 4322).

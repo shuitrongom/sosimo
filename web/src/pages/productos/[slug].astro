@@ -76,11 +76,13 @@ const ld = [
           </div>
         )}
         {has3d && imgs.length > 0 && (
-          <div class="gal" data-gallery style="margin-top:18px">
-            <div class="th">
-              {imgs.map((im: any, i: number) => (
-                <a href={img(im, 1600)} target="_blank" rel="noopener" style="width:96px;height:96px;border:1px solid var(--line);border-radius:14px;background:#0a1322;padding:6px;display:block">
-                  <img src={img(im, 200, 200)} alt={im.alt || p.name} loading="lazy" style="width:100%;height:100%;object-fit:contain" />
+          <div class="pphotos">
+            <h2>Fotos del producto</h2>
+            <div class={`pph-grid n${Math.min(imgs.length, 4)}`}>
+              {imgs.map((im: any) => (
+                <a class="pph" href={img(im, 1600)} target="_blank" rel="noopener">
+                  <img src={img(im, 600)} alt={im.alt || p.name} loading="lazy" />
+                  {im.alt && <span>{im.alt}</span>}
                 </a>
               ))}
             </div>
