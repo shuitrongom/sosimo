@@ -1,37 +1,12 @@
 import { defineType } from 'sanity'
 import { f, strings, required } from './helpers'
+import { homeSections, menuName, sectionIcon } from './homeSectionsList'
+import { SectionOrderInput } from '../components/SectionOrderInput'
 
 const G = (group: string, extra: Record<string, any> = {}) => ({ group, ...extra })
 
-// Secciones del inicio que se pueden acomodar desde el panel (la portada siempre va primero).
-// El sitio usa la misma lista en web/src/lib/sections.ts: si agregas una aquí, agrégala allá.
-export const homeSections = [
-  { title: 'Productos en 3D (visor)', value: 'producto' },
-  { title: 'Catálogo de productos', value: 'productos' },
-  { title: 'Videos', value: 'videos' },
-  { title: 'Conoce SOSIMO (presentación)', value: 'conoce' },
-  { title: 'Funcionamiento y operación', value: 'funciona' },
-  { title: 'Portafolio integral', value: 'portafolio' },
-  { title: 'Plataforma web y app', value: 'plataforma' },
-  { title: 'Sectores e industrias', value: 'industrias' },
-  { title: 'Impacto estimado (cifras)', value: 'impacto' },
-  { title: 'Contacto', value: 'contacto' },
-]
-
-// Cómo se llama cada sección en el menú de arriba del sitio (para reconocerla)
-const menuName: Record<string, string> = {
-  producto: 'Productos',
-  productos: 'Productos',
-  videos: 'Videos',
-  funciona: 'Cómo funciona',
-  plataforma: 'Plataforma',
-  industrias: 'Industrias',
-  contacto: 'Agenda una sesión',
-}
-const sectionIcon: Record<string, string> = {
-  producto: '🧊', productos: '📦', videos: '🎬', conoce: '👋', funciona: '⚙️',
-  portafolio: '🗂️', plataforma: '🖥️', industrias: '🏭', impacto: '📈', contacto: '✉️',
-}
+// La lista de secciones (nombres, iconos, menú) vive en homeSectionsList.ts
+export { homeSections }
 
 export const homePage = defineType({
   name: 'homePage',
@@ -57,8 +32,9 @@ export const homePage = defineType({
   fields: [
     // ───────── 0 · ORDEN DE SECCIONES
     f('sectionOrder', 'Orden de las secciones del inicio', 'array',
-      'Arrastra (⋮⋮) para cambiar el orden y pulsa «Publicar» (abajo a la derecha): sin publicar, el sitio no cambia. La portada siempre va primero. Si quitas una sección de la lista, se agrega al final; para esconderla usa «Ocultar esta sección».',
+      'Usa las flechas ▲ ▼ (o arrastra la fila) para cambiar el orden y pulsa «Publicar»: sin publicar, el sitio no cambia. La portada siempre va primero. Para esconder una sección usa «Ocultar».',
       G('order', {
+        components: { input: SectionOrderInput },
         of: [
           {
             type: 'object',

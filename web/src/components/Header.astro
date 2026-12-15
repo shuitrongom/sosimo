@@ -1,6 +1,20 @@
 ---
-import {getSettings, getPosts, img} from '../lib/sanity'
-const [s, posts] = await Promise.all([getSettings(), getPosts()])
+import {getSettings, getPosts, getHome, img} from '../lib/sanity'
+import {homeOrder} from '../lib/sections'
+const [s, posts, home] = await Promise.all([getSettings(), getPosts(), getHome()])
+// El menú sigue el orden de las secciones elegido en el panel; las ocultas no tienen enlace.
+// «Productos» (la página del catálogo) siempre está.
+const order = homeOrder(home?.sectionOrder)
+const rank = (k: string) => { const i = order.indexOf(k as any); return i < 0 ? 999 : i }
+const menu = [
+  { key: 'producto', nav: 'productos', href: '/productos', label: 'Productos', always: true },
+  { key: 'plataforma', nav: 'plataforma', href: '/#plataforma', label: 'Plataforma' },
+  { key: 'funciona', nav: 'funciona', href: '/#funciona', label: 'Cómo funciona' },
+  { key: 'industrias', nav: 'industrias', href: '/#industrias', label: 'Industrias' },
+  { key: 'videos', nav: 'videos', href: '/#videos', label: 'Videos' },
+]
+  .filter((m) => m.always || order.includes(m.key as any))
+  .sort((a, b) => Math.min(rank(a.key), a.key === 'producto' ? rank('productos') : 999) - Math.min(rank(b.key), b.key === 'producto' ? rank('productos') : 999))
 const logo = s?.logo ? img(s.logo, 240) : ''
 const name = s?.companyName || 'SOSIMO®'
 ---
@@ -34,11 +48,7 @@ const name = s?.companyName || 'SOSIMO®'
     <button class="burger" type="button" aria-label="Abrir menú" aria-expanded="false" data-menu>☰</button>
     <nav class="nav" id="nav" aria-label="Principal">
       <a href="/" data-nav="inicio" class="nav-home"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 9.5V20h13V9.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>Inicio</a>
-      <a href="/productos" data-nav="productos">Productos</a>
-      <a href="/#plataforma" data-nav="plataforma">Plataforma</a>
-      <a href="/#funciona" data-nav="funciona">Cómo funciona</a>
-      <a href="/#industrias" data-nav="industrias">Industrias</a>
-      <a href="/#videos" data-nav="videos">Videos</a>
+      {menu.map((m) => <a href={m.href} data-nav={m.nav}>{m.label}</a>)}
       {posts.length > 0 && <a href="/blog" data-nav="blog">Blog</a>}
       <a class="nav-cta" href="/#contacto">Agenda una sesión</a>
     </nav>

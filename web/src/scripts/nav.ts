@@ -1,21 +1,8 @@
 // Navegación fluida: menú con la sección activa, puntos de sección en la portada,
 // botón "Volver"/"Inicio"/"Subir" flotante y efecto de luz que sigue al cursor en tarjetas.
-const NAMES: Record<string, string> = {
-  inicio: 'Inicio',
-  videos: 'Video',
-  conoce: 'Quiénes somos',
-  producto: 'Productos en 3D',
-  funciona: 'Cómo funciona',
-  portafolio: 'Servicios',
-  plataforma: 'Plataforma',
-  productos: 'Catálogo',
-  industrias: 'Industrias',
-  'mas-videos': 'Más videos',
-  impacto: 'Impacto',
-  contacto: 'Contacto',
-}
+import { HOME_SECTION_TITLES as NAMES } from '../lib/sections'
 // Qué enlace del menú se ilumina en cada sección de la portada
-const MENU: Record<string, string> = { inicio: 'inicio', videos: 'videos', 'mas-videos': 'videos', producto: 'productos', productos: 'productos', plataforma: 'plataforma', funciona: 'funciona', industrias: 'industrias' }
+const MENU: Record<string, string> = { inicio: 'inicio', videos: 'videos', producto: 'productos', productos: 'productos', plataforma: 'plataforma', funciona: 'funciona', industrias: 'industrias' }
 
 const navLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-nav]'))
 const setMenu = (k: string) => navLinks.forEach((a) => a.classList.toggle('active', a.dataset.nav === k))
@@ -29,9 +16,11 @@ if (path !== '/') {
 // ── Portada: puntos de sección + menú activo ─────────────────────
 const dots = document.querySelector<HTMLElement>('[data-sdots]')
 if (path === '/') {
+  // Los puntos siguen el orden REAL de la página (el elegido en el panel), no un orden fijo
   const secs = Object.keys(NAMES)
     .map((id) => document.getElementById(id))
     .filter((el): el is HTMLElement => !!el)
+    .sort((x, y) => (x.compareDocumentPosition(y) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1))
   const btns = new Map<string, HTMLAnchorElement>()
   if (dots) {
     secs.forEach((s) => {
