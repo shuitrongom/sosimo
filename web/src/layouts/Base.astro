@@ -3,9 +3,15 @@ import '@fontsource-variable/inter'
 import '../styles/global.css'
 import '../styles/wow.css'
 import '../styles/v2.css'
+import '../styles/v3.css'
+import '../styles/v4.css'
+import '../styles/light.css'
+import '../styles/light-base.css'
 import Header from '../components/Header.astro'
 import Footer from '../components/Footer.astro'
 import Chatbot from '../components/Chatbot.astro'
+import SocialLinks from '../components/SocialLinks.astro'
+import ProductModal from '../components/ProductModal.astro'
 import {getSettings, img} from '../lib/sanity'
 
 interface Props {
@@ -66,7 +72,23 @@ const backHref = parent === '/industrias' ? '/#industrias' : parent
     <meta name="description" content={desc} />
     <link rel="canonical" href={canonical} />
     <meta name="robots" content={noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large'} />
-    <meta name="theme-color" content="#060a13" />
+    <meta name="theme-color" content="#f4f8fc" />
+    <meta name="color-scheme" content="light dark" />
+    <!-- Modo de vista antes de pintar (sin parpadeo). Claro por defecto; el usuario elige claro, oscuro, automático (día/noche) o sistema. -->
+    <script is:inline>
+      (function () {
+        var d = document.documentElement, mode = 'light'
+        try { mode = localStorage.getItem('sosimo-theme') || 'light' } catch (e) {}
+        if (!/^(light|dark|auto|system)$/.test(mode)) mode = 'light'
+        var h = new Date().getHours()
+        var t = mode === 'dark' ? 'dark'
+          : mode === 'system' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+          : mode === 'auto' ? (h >= 7 && h < 19 ? 'light' : 'dark')
+          : 'light'
+        d.dataset.theme = t
+        d.dataset.mode = mode
+      })()
+    </script>
     <!-- Favicon: logo SOSIMO de la presentación oficial (PDF) -->
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
     <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
@@ -86,7 +108,7 @@ const backHref = parent === '/industrias' ? '/#industrias' : parent
     {gaId && <script is:inline define:vars={{gaId}}>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config',gaId);</script>}
   </head>
   <body>
-    <div id="pre" aria-hidden="true">
+    <div id="pre" class="dk" aria-hidden="true">
       <div class="pre-in">
         <div class="pre-logo"><span>S</span><span>O</span><span>S</span><span class="pin">I</span><span>M</span><span>O</span></div>
         <div class="pre-bar"><i></i></div>
@@ -129,8 +151,11 @@ const backHref = parent === '/industrias' ? '/#industrias' : parent
       </button>
     </nav>
     {isHome && <nav class="sdots" aria-label="Secciones de la página" data-sdots></nav>}
+    <SocialLinks social={s?.social} variant="rail" />
 
-    <div id="modal" role="dialog" aria-modal="true" aria-label="Reproductor de video">
+    <ProductModal />
+
+    <div id="modal" class="dk" role="dialog" aria-modal="true" aria-label="Reproductor de video">
       <div class="mbox">
         <button class="mx" type="button" aria-label="Cerrar video">✕</button>
         <div class="mv" id="mv"></div>
@@ -141,6 +166,10 @@ const backHref = parent === '/industrias' ? '/#industrias' : parent
     <script>
       import '../scripts/ui'
       import '../scripts/nav'
+      import '../scripts/theme'
+      import '../scripts/protect'
+      import '../scripts/impact'
+      import '../scripts/v4'
     </script>
   </body>
 </html>

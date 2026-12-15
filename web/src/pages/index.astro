@@ -4,6 +4,12 @@ import QRCode from 'qrcode'
 import ProductViewer from '../components/ProductViewer.astro'
 import ProductCard from '../components/ProductCard.astro'
 import ContactForm from '../components/ContactForm.astro'
+import IndustryScene from '../components/IndustryScene.astro'
+import ImpactChart from '../components/ImpactChart.astro'
+import SocialLinks from '../components/SocialLinks.astro'
+import StepsFlow from '../components/StepsFlow.astro'
+import PortfolioCards from '../components/PortfolioCards.astro'
+import {homeOrder} from '../lib/sections'
 import {getHome, getSettings, getProducts, getIndustries, getVideos, img, waLink, videoInfo} from '../lib/sanity'
 
 const [h, s, products, industries, videos] = await Promise.all([getHome(), getSettings(), getProducts(), getIndustries(), getVideos()])
@@ -19,6 +25,8 @@ const homeVideos = videos
 // El primero arranca en el banner; todos (sin límite) aparecen en el carrusel de abajo
 const mainVideo = homeVideos[0]
 const link = (c?: {link?: string}) => c?.link || '#'
+// Orden de secciones: lo decide el panel; la portada siempre va primero
+const order = homeOrder(h.sectionOrder)
 // El título de portada se anima palabra por palabra
 const words = (t?: string) => (t || '').split(/\s+/).filter(Boolean)
 const w1 = words(h.heroTitleBefore)
@@ -46,7 +54,7 @@ const ogImage = h.seo?.ogImage ? img(h.seo.ogImage, 1200, 630) : undefined
 
 <Base title={title} description={description} image={ogImage} path="/" jsonLd={[siteLd]}>
   <!-- ═════════ PORTADA ═════════ -->
-  <header class="hero" id="inicio">
+  <header class="hero dk" id="inicio">
     {h.heroBgVideo && <video id="bgvid" data-src={h.heroBgVideo} muted loop playsinline preload="none" aria-hidden="true"></video>}
     <div class="dotgrid"></div>
     <canvas id="globe" aria-label="Ilustración 3D: un contenedor viaja por una ruta desde CDMX, pasa por geocercas y envía sus datos a un satélite. Arrástrala para girarla."></canvas>
@@ -84,7 +92,7 @@ const ogImage = h.seo?.ogImage ? img(h.seo.ogImage, 1200, 630) : undefined
       <div class="ship-g">
         <div>Temperatura<b data-ship-temp>+4.2 °C</b></div>
         <div>Humedad<b data-ship-hum>65 % HR</b></div>
-        <div>Ubicación<b>GPS activo</b></div>
+        <div>Localización<b>LBS · WiFi · BT · GPS</b></div>
       </div>
     </div>
     <div class="scroll"><i></i>Desliza</div>
@@ -96,311 +104,398 @@ const ogImage = h.seo?.ogImage ? img(h.seo.ogImage, 1200, 630) : undefined
     </div>
   )}
 
-  <!-- ═════════ VIDEOS: pantalla de cine a lo ancho (arranca sola, en silencio) + carrusel 3D con todos los videos ═════════ -->
-  {mainVideo && (
-    <section class="cinema wide" id="videos" data-cinema>
-      <div class="wrap">
-        <div class="cinema-head">
-          <div class="rv">
-            <div class="lab">Videos</div>
-            <h2 class="h2">{h.videosTitle}</h2>
-            {h.videosText && <p class="sub">{h.videosText}</p>}
-          </div>
-          <div class="cinema-ctl rv">
-            <p class="cinema-now"><span class="live">Reproduciendo</span> <b data-cinema-title>{mainVideo.title}</b></p>
-            <p class="cinema-desc" data-cinema-desc hidden={!mainVideo.description}>{mainVideo.description}</p>
-            <button class="btn p" type="button" data-cinema-sound aria-pressed="false"><span class="snd" aria-hidden="true"></span><span data-sound-label>Ver con sonido</span></button>
-          </div>
-        </div>
-      </div>
-
-      <div class="cinema-stage rv">
-        <div class={`cinema-frame${mainVideo.info.vertical ? ' vert' : ''}`} data-autoplay={JSON.stringify(mainVideo.info)}>
-          {mainVideo.info.thumb && <img class="cinema-bg" src={mainVideo.info.thumb} alt="" loading="lazy" />}
-          {mainVideo.info.thumb && <img class="cinema-poster" src={mainVideo.info.thumb} alt="" loading="lazy" />}
-          <span class="cf-corner tl" aria-hidden="true"></span><span class="cf-corner tr" aria-hidden="true"></span>
-          <span class="cf-corner bl" aria-hidden="true"></span><span class="cf-corner br" aria-hidden="true"></span>
-        </div>
-      </div>
-
-      {homeVideos.length > 1 && (
-        <div class="vflow rv" data-vflow aria-roledescription="carrusel" aria-label="Elige un video">
-          <button class="vflow-nav prev" type="button" aria-label="Video anterior" data-vflow-prev>‹</button>
-          <div class="vflow-track" tabindex="0">
-            {homeVideos.map((v: any, n: number) => (
-              <button
-                class={`vfi${n === 0 ? ' on' : ''}`}
-                type="button"
-                aria-current={n === 0 ? 'true' : 'false'}
-                aria-label={`Reproducir: ${v.title}`}
-                data-cinema-pick={JSON.stringify({info: v.info, title: v.title, desc: v.description || ''})}
-              >
-                <span class="vfi-card">
-                  {v.info.thumb ? <img src={v.info.thumb} alt="" loading="lazy" /> : <span class="vbg"></span>}
-                  <span class="vfi-shine" aria-hidden="true"></span>
-                  <span class="vp" aria-hidden="true"></span>
-                  <span class="vfi-now">Reproduciendo</span>
-                </span>
-                <b class="vfi-t">{v.title}</b>
-              </button>
-            ))}
-          </div>
-          <button class="vflow-nav next" type="button" aria-label="Siguiente video" data-vflow-next>›</button>
-          <div class="vflow-dots" aria-hidden="true">{homeVideos.map((_: any, n: number) => <i class={n === 0 ? 'on' : ''}></i>)}</div>
-        </div>
-      )}
-    </section>
-  )}
-
-  <!-- ═════════ PRESENTACIÓN ═════════ -->
-  <section class="s" id="conoce">
-    <div class="wrap">
-      <div class="about">
-        <div class="rv">
-          {h.aboutLabel && <div class="lab">{h.aboutLabel}</div>}
-          <h2 class="h2">{h.aboutTitle}</h2>
-          <p class="sub">{h.aboutText}</p>
-          {h.aboutQuote && <div class="quote">{h.aboutQuote}</div>}
-        </div>
-        <div class="cards c2" style="margin-top:0">
-          {(h.valueCards || []).map((c: any) => (
-            <div class="card rv">
-              <div class="ic">{c.icon}</div>
-              <h3>{c.title}</h3>
-              <p>{c.text}</p>
-              {c.tag && <span class="tg">{c.tag}</span>}
+  <!-- Secciones en el orden elegido en el panel («Página de inicio» → «0 · Orden de secciones») -->
+  {order.map((k) => (
+    <Fragment>
+      {/* ═════════ VIDEOS: pantalla de cine a lo ancho (arranca sola, en silencio) + carrusel 3D con todos los videos ═════════ */}
+      {k === 'videos' && (
+        <Fragment>
+      {mainVideo && (
+        <section class="cinema wide" id="videos" data-cinema>
+          <div class="wrap">
+            <div class="cinema-head">
+              <div class="rv">
+                <div class="lab">Videos</div>
+                <h2 class="h2">{h.videosTitle}</h2>
+                {h.videosText && <p class="sub">{h.videosText}</p>}
+              </div>
+              <div class="cinema-ctl rv">
+                <p class="cinema-now"><span class="live">Reproduciendo</span> <b data-cinema-title>{mainVideo.title}</b></p>
+                <p class="cinema-desc" data-cinema-desc hidden={!mainVideo.description}>{mainVideo.description}</p>
+                <button class="btn p" type="button" data-cinema-sound aria-pressed="false"><span class="snd" aria-hidden="true"></span><span data-sound-label>Ver con sonido</span></button>
+              </div>
             </div>
-          ))}
-        </div>
-      </div>
-    </div>
-  </section>
+          </div>
 
-  <!-- ═════════ PRODUCTO 3D ═════════ -->
-  {viewerProduct && (
-    <section class="s alt" id="producto">
-      <div class="wrap">
-        {h.viewerLabel && <div class="lab rv">{h.viewerLabel}</div>}
-        <h2 class="h2 rv">{h.viewerTitle}</h2>
-        {h.viewerText && <p class="sub rv">{h.viewerText}</p>}
-        <div class="pv rv">
-          <ProductViewer product={viewerProduct} products={products} />
-          <div class="pinfo">
-            <div class="lab">Multi-parámetro</div>
-            <h3>{h.capsTitle}</h3>
-            {h.capsText && <p>{h.capsText}</p>}
-            <div class="sl">
-              {(h.capabilities || []).slice(0, 6).map((c: any) => (
-                <div class="si"><div class="ic">{c.icon}</div><div><b>{c.title}</b><span>{c.text}</span></div></div>
+          <div class="cinema-stage dk rv">
+            <div class={`cinema-frame${mainVideo.info.vertical ? ' vert' : ''}`} data-autoplay={JSON.stringify(mainVideo.info)}>
+              {mainVideo.info.thumb && <img class="cinema-bg" src={mainVideo.info.thumb} alt="" loading="lazy" />}
+              {mainVideo.info.thumb && <img class="cinema-poster" src={mainVideo.info.thumb} alt="" loading="lazy" />}
+              <span class="cf-corner tl" aria-hidden="true"></span><span class="cf-corner tr" aria-hidden="true"></span>
+              <span class="cf-corner bl" aria-hidden="true"></span><span class="cf-corner br" aria-hidden="true"></span>
+            </div>
+          </div>
+
+          {homeVideos.length > 1 && (
+            <div class="vflow rv" data-vflow aria-roledescription="carrusel" aria-label="Elige un video">
+              <button class="vflow-nav prev" type="button" aria-label="Video anterior" data-vflow-prev>‹</button>
+              <div class="vflow-track" tabindex="0">
+                {homeVideos.map((v: any, n: number) => (
+                  <button
+                    class={`vfi${n === 0 ? ' on' : ''}`}
+                    type="button"
+                    aria-current={n === 0 ? 'true' : 'false'}
+                    aria-label={`Reproducir: ${v.title}`}
+                    data-cinema-pick={JSON.stringify({info: v.info, title: v.title, desc: v.description || ''})}
+                  >
+                    <span class="vfi-card">
+                      {v.info.thumb ? <img src={v.info.thumb} alt="" loading="lazy" /> : <span class="vbg"></span>}
+                      <span class="vfi-shine" aria-hidden="true"></span>
+                      <span class="vp" aria-hidden="true"></span>
+                      <span class="vfi-now">Reproduciendo</span>
+                    </span>
+                    <b class="vfi-t">{v.title}</b>
+                  </button>
+                ))}
+              </div>
+              <button class="vflow-nav next" type="button" aria-label="Siguiente video" data-vflow-next>›</button>
+              <div class="vflow-dots" aria-hidden="true">{homeVideos.map((_: any, n: number) => <i class={n === 0 ? 'on' : ''}></i>)}</div>
+            </div>
+          )}
+        </section>
+      )}
+        </Fragment>
+      )}
+
+      {/* ═════════ PRESENTACIÓN ═════════ */}
+      {k === 'conoce' && (
+        <Fragment>
+      <section class="s" id="conoce">
+        <div class="wrap">
+          <div class="about">
+            <div class="rv">
+              {h.aboutLabel && <div class="lab">{h.aboutLabel}</div>}
+              <h2 class="h2">{h.aboutTitle}</h2>
+              <p class="sub">{h.aboutText}</p>
+              {h.aboutQuote && <div class="quote">{h.aboutQuote}</div>}
+            </div>
+            <div class="cards c2" style="margin-top:0">
+              {(h.valueCards || []).map((c: any) => (
+                <div class="card rv">
+                  <div class="ic">{c.icon}</div>
+                  <h3>{c.title}</h3>
+                  <p>{c.text}</p>
+                  {c.tag && <span class="tg">{c.tag}</span>}
+                </div>
               ))}
             </div>
-            <div class="btns" style="margin-top:14px"><a class="btn s" href="/productos">Ver todos los productos →</a></div>
           </div>
         </div>
-      </div>
-    </section>
-  )}
+      </section>
+        </Fragment>
+      )}
 
-  <!-- ═════════ CÓMO FUNCIONA ═════════ -->
-  <section class="s" id="funciona">
-    <div class="wrap">
-      {h.stepsLabel && <div class="lab rv">{h.stepsLabel}</div>}
-      <h2 class="h2 rv">{h.stepsTitle}</h2>
-      <div class="steps">
-        {(h.steps || []).map((st: any, i: number) => (
-          <div class="stp rv">
-            <span class="n">PASO {i + 1}</span>
-            <h3>{st.title}</h3>
-            <p>{st.text}</p>
-            {st.tag && <div class="ft">{st.tag}</div>}
-          </div>
-        ))}
-      </div>
-    </div>
-  </section>
+      {/* ═════════ PRODUCTO 3D ═════════ */}
+      {k === 'producto' && (
+        <Fragment>
+      {viewerProduct && (
+        <section class="s alt" id="producto">
+          <div class="wrap">
+            {h.viewerLabel && <div class="lab rv">{h.viewerLabel}</div>}
+            <h2 class="h2 rv">{h.viewerTitle}</h2>
+            {h.viewerText && <p class="sub rv">{h.viewerText}</p>}
+            <div class="pv rv">
+              <ProductViewer product={viewerProduct} products={products} link={false} />
+              {/* La información cambia con el producto elegido en el visor (evento v3:product) */}
+              <div class="pinfo" data-pinfo>
+                {products.map((p: any) => (
+                  <div class="pi-item" data-pinfo-item={p.slug} hidden={p.slug !== viewerProduct.slug}>
+                    <div class="lab">{p.recommendedUse || 'Producto'}</div>
+                    <h3>{p.name}</h3>
+                    {p.tagline && <p class="pi-tag">{p.tagline}</p>}
+                    {p.description && <p>{p.description}</p>}
+                    {(p.highlights || []).length > 0 && (
+                      <ul class="pi-hl">{p.highlights.map((x: string) => <li>{x}</li>)}</ul>
+                    )}
+                    {(p.specs || []).length > 0 && (
+                      <dl class="pi-specs">{p.specs.slice(0, 4).map((x: any) => <div><dt>{x.label}</dt><dd>{x.value}</dd></div>)}</dl>
+                    )}
+                    <div class="btns" style="margin-top:14px">
+                      {(p.images || []).length > 0 && <button class="btn p" type="button" data-pm-open={JSON.stringify({slug: p.slug, tab: 'fotos'})}>Ver fotos de {p.name}</button>}
+                      <a class="btn s" href={`/productos/${p.slug}`}>Ver ficha de {p.name}</a>
 
-  <!-- ═════════ PORTAFOLIO ═════════ -->
-  <section class="s alt" id="portafolio">
-    <div class="wrap">
-      {h.portfolioLabel && <div class="lab rv">{h.portfolioLabel}</div>}
-      <h2 class="h2 rv">{h.portfolioTitle}</h2>
-      <div class="cards c4">
-        {(h.portfolio || []).map((c: any) => (
-          <div class="card rv">
-            <div class="ic">{c.icon}</div>
-            <h3>{c.title}</h3>
-            <p>{c.text}</p>
-            {c.tag && <span class="tg">{c.tag}</span>}
-          </div>
-        ))}
-      </div>
-    </div>
-  </section>
-
-  <!-- ═════════ PLATAFORMA WEB Y APP ═════════ -->
-  {h.platformTitle && (
-    <section class="s platform" id="plataforma">
-      <div class="wrap">
-        {h.platformLabel && <div class="lab rv">{h.platformLabel}</div>}
-        <h2 class="h2 rv">{h.platformTitle}</h2>
-        {h.platformText && <p class="sub rv">{h.platformText}</p>}
-
-        <div class="dash-wrap" data-dash-wrap>
-          <div class="dash" role="img" aria-label="Ejemplo ilustrativo del tablero de monitoreo: mapa con ruta, lecturas de sensores, gráfica de temperatura y alertas.">
-            <div class="dash-top"><span class="d"></span><span class="d"></span><span class="d"></span><span class="url">Plataforma CARGOVIU® · Panel de monitoreo</span><span class="live">Datos de ejemplo en vivo</span></div>
-            <div class="dash-body">
-              <div class="dash-side" aria-hidden="true"><i class="on">🗺️</i><i>📦</i><i>🛡️</i><i>📈</i><i>🔔</i><i>🤖</i></div>
-              <div class="dash-map" aria-hidden="true">
-                <svg viewBox="0 0 600 430" preserveAspectRatio="xMidYMid slice">
-                  <defs>
-                    <pattern id="g" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M30 0H0V30" fill="none" stroke="rgba(56,189,248,.07)" /></pattern>
-                    <linearGradient id="rg" x1="0" x2="1"><stop offset="0" stop-color="#0ea5e9" /><stop offset="1" stop-color="#8b5cf6" /></linearGradient>
-                  </defs>
-                  <rect width="600" height="430" fill="url(#g)" />
-                  <path d="M40 330 C 120 300, 150 250, 200 240 S 300 230, 330 180 S 420 110, 520 90" fill="none" stroke="rgba(148,163,187,.18)" stroke-width="14" stroke-linecap="round" />
-                  <path id="route" d="M40 330 C 120 300, 150 250, 200 240 S 300 230, 330 180 S 420 110, 520 90" fill="none" stroke="url(#rg)" stroke-width="3" stroke-dasharray="6 6"><animate attributeName="stroke-dashoffset" from="24" to="0" dur="1s" repeatCount="indefinite" /></path>
-                  <circle cx="330" cy="180" r="46" fill="rgba(14,165,233,.08)" stroke="rgba(56,189,248,.5)" stroke-dasharray="4 4" />
-                  <circle cx="40" cy="330" r="7" fill="#fff" /><circle cx="520" cy="90" r="7" fill="#8b5cf6" />
-                  <circle r="9" fill="#38bdf8"><animateMotion dur="9s" repeatCount="indefinite" rotate="auto"><mpath href="#route" /></animateMotion></circle>
-                  <circle r="20" fill="rgba(56,189,248,.22)"><animateMotion dur="9s" repeatCount="indefinite"><mpath href="#route" /></animateMotion><animate attributeName="r" values="10;24;10" dur="1.8s" repeatCount="indefinite" /></circle>
-                </svg>
-                <div class="lbl" style="left:4%;bottom:12%">Origen · <b>CDMX</b></div>
-                <div class="lbl" style="right:6%;top:10%"><b>Destino</b></div>
-                <div class="lbl" style="left:48%;top:30%"><b>Geocerca</b></div>
-              </div>
-              <div class="dash-r">
-                <div class="dcard">
-                  <h5><span>Dispositivo</span><span class="live">Activo</span></h5>
-                  {(h.platformMetrics || []).map((m: any) => <div class="metric"><span>{m.label}</span><b data-metric>{m.value}</b></div>)}
-                </div>
-                <div class="dcard chart">
-                  <h5><span>Temperatura · últimas horas</span><span>°C</span></h5>
-                  <svg viewBox="0 0 300 100" preserveAspectRatio="none" aria-hidden="true">
-                    <defs><linearGradient id="ca" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="rgba(56,189,248,.45)" /><stop offset="1" stop-color="rgba(56,189,248,0)" /></linearGradient></defs>
-                    <line x1="0" y1="28" x2="300" y2="28" stroke="rgba(248,113,113,.5)" stroke-dasharray="4 4" />
-                    <polygon data-chart-area fill="url(#ca)" points="0,100 300,100" />
-                    <polyline data-chart-line fill="none" stroke="#38bdf8" stroke-width="2" points="0,50 300,50" />
-                  </svg>
-                </div>
-                <div class="dcard alerts"><h5><span>Alertas</span><span>Hoy</span></h5><div data-alerts></div></div>
+                    </div>
+                  </div>
+                ))}
               </div>
             </div>
+
+            {(h.capabilities || []).length > 0 && (
+              <div class="caps">
+                <div class="rv">
+                  <div class="lab">Multi-parámetro</div>
+                  <h3>{h.capsTitle}</h3>
+                  {h.capsText && <p>{h.capsText}</p>}
+                </div>
+                <div class="caps-grid">
+                  {h.capabilities.slice(0, 6).map((c: any) => (
+                    <div class="si rv"><div class="ic">{c.icon}</div><div><b>{c.title}</b><span>{c.text}</span></div></div>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
-          <div class="phone" aria-hidden="true">
-            <div class="notch"></div>
-            <div class="scr">
-              <div class="app"><img src={botImg} alt="" width="26" height="26" />CargoVIU</div>
-              <div class="push"><b>🔔 Alerta inmediata</b>Apertura no autorizada de puerta o contenedor</div>
-              <div class="push p2"><b>📍 Desvío de ruta</b>Seguimiento en tiempo real</div>
-              <div class="gauge"><b data-ship-temp>4.2 °C</b><span>Temperatura del lote</span></div>
-            </div>
-          </div>
+        </section>
+      )}
+        </Fragment>
+      )}
+
+      {/* ═════════ CÓMO FUNCIONA ═════════ */}
+      {k === 'funciona' && (
+        <Fragment>
+      <section class="s" id="funciona">
+        <div class="wrap">
+          {h.stepsLabel && <div class="lab rv">{h.stepsLabel}</div>}
+          <h2 class="h2 rv">{h.stepsTitle}</h2>
+          <StepsFlow steps={h.steps} />
         </div>
+      </section>
+        </Fragment>
+      )}
 
-        {(h.platformFeatures || []).length > 0 && (
-          <div class="cards c3">
-            {h.platformFeatures.map((c: any) => (
-              <div class="card rv"><div class="ic">{c.icon}</div><h3>{c.title}</h3><p>{c.text}</p></div>
+      {/* ═════════ PORTAFOLIO ═════════ */}
+      {k === 'portafolio' && (
+        <Fragment>
+      <section class="s alt" id="portafolio">
+        <div class="wrap">
+          {h.portfolioLabel && <div class="lab rv">{h.portfolioLabel}</div>}
+          <h2 class="h2 rv">{h.portfolioTitle}</h2>
+          <PortfolioCards items={h.portfolio} />
+        </div>
+      </section>
+        </Fragment>
+      )}
+
+      {/* ═════════ PLATAFORMA WEB Y APP ═════════ */}
+      {k === 'plataforma' && (
+        <Fragment>
+      {h.platformTitle && (
+        <section class="s platform" id="plataforma">
+          <div class="wrap">
+            {h.platformLabel && <div class="lab rv">{h.platformLabel}</div>}
+            <h2 class="h2 rv">{h.platformTitle}</h2>
+            {h.platformText && <p class="sub rv">{h.platformText}</p>}
+
+            <div class="dash-wrap dk" data-dash-wrap>
+              <div class="dash" role="img" aria-label="Ejemplo ilustrativo del tablero de monitoreo: mapa con ruta, lecturas de sensores, gráfica de temperatura y alertas.">
+                <div class="dash-top"><span class="d"></span><span class="d"></span><span class="d"></span><span class="url">Plataforma CARGOVIU® · Panel de monitoreo</span><span class="live">Datos de ejemplo en vivo</span></div>
+                <div class="dash-body">
+                  <div class="dash-side" aria-hidden="true"><i class="on">🗺️</i><i>📦</i><i>🛡️</i><i>📈</i><i>🔔</i><i>🤖</i></div>
+                  <div class="dash-map" aria-hidden="true">
+                    <svg viewBox="0 0 600 430" preserveAspectRatio="xMidYMid slice">
+                      <defs>
+                        <pattern id="g" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M30 0H0V30" fill="none" stroke="rgba(56,189,248,.07)" /></pattern>
+                        <linearGradient id="rg" x1="0" x2="1"><stop offset="0" stop-color="#0ea5e9" /><stop offset="1" stop-color="#8b5cf6" /></linearGradient>
+                      </defs>
+                      <rect width="600" height="430" fill="url(#g)" />
+                      <path d="M40 330 C 120 300, 150 250, 200 240 S 300 230, 330 180 S 420 110, 520 90" fill="none" stroke="rgba(148,163,187,.18)" stroke-width="14" stroke-linecap="round" />
+                      <path id="route" d="M40 330 C 120 300, 150 250, 200 240 S 300 230, 330 180 S 420 110, 520 90" fill="none" stroke="url(#rg)" stroke-width="3" stroke-dasharray="6 6"><animate attributeName="stroke-dashoffset" from="24" to="0" dur="1s" repeatCount="indefinite" /></path>
+                      <circle cx="330" cy="180" r="46" fill="rgba(14,165,233,.08)" stroke="rgba(56,189,248,.5)" stroke-dasharray="4 4" />
+                      <circle cx="40" cy="330" r="7" fill="#fff" /><circle cx="520" cy="90" r="7" fill="#8b5cf6" />
+                      <circle r="9" fill="#38bdf8"><animateMotion dur="9s" repeatCount="indefinite" rotate="auto"><mpath href="#route" /></animateMotion></circle>
+                      <circle r="20" fill="rgba(56,189,248,.22)"><animateMotion dur="9s" repeatCount="indefinite"><mpath href="#route" /></animateMotion><animate attributeName="r" values="10;24;10" dur="1.8s" repeatCount="indefinite" /></circle>
+                    </svg>
+                    <div class="lbl" style="left:4%;bottom:12%">Origen · <b>CDMX</b></div>
+                    <div class="lbl" style="right:6%;top:10%"><b>Destino</b></div>
+                    <div class="lbl" style="left:48%;top:30%"><b>Geocerca</b></div>
+                  </div>
+                  <div class="dash-r">
+                    <div class="dcard">
+                      <h5><span>Dispositivo</span><span class="live">Activo</span></h5>
+                      {(h.platformMetrics || []).map((m: any) => <div class="metric"><span>{m.label}</span><b data-metric>{m.value}</b></div>)}
+                    </div>
+                    <div class="dcard chart">
+                      <h5><span>Temperatura · últimas horas</span><span>°C</span></h5>
+                      <svg viewBox="0 0 300 100" preserveAspectRatio="none" aria-hidden="true">
+                        <defs><linearGradient id="ca" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="rgba(56,189,248,.45)" /><stop offset="1" stop-color="rgba(56,189,248,0)" /></linearGradient></defs>
+                        <line x1="0" y1="28" x2="300" y2="28" stroke="rgba(248,113,113,.5)" stroke-dasharray="4 4" />
+                        <polygon data-chart-area fill="url(#ca)" points="0,100 300,100" />
+                        <polyline data-chart-line fill="none" stroke="#38bdf8" stroke-width="2" points="0,50 300,50" />
+                      </svg>
+                    </div>
+                    <div class="dcard alerts"><h5><span>Alertas</span><span>Hoy</span></h5><div data-alerts></div></div>
+                  </div>
+                </div>
+              </div>
+              <div class="phone" aria-hidden="true">
+                <div class="notch"></div>
+                <div class="scr">
+                  <div class="app"><img src={botImg} alt="" width="26" height="26" />CargoVIU</div>
+                  <div class="push"><b>🔔 Alerta inmediata</b>Apertura no autorizada de puerta o contenedor</div>
+                  <div class="push p2"><b>📍 Desvío de ruta</b>Seguimiento en tiempo real</div>
+                  <div class="gauge"><b data-ship-temp>4.2 °C</b><span>Temperatura del lote</span></div>
+                </div>
+              </div>
+            </div>
+
+            {(h.platformFeatures || []).length > 0 && (
+              <div class="cards c3">
+                {h.platformFeatures.map((c: any) => (
+                  <div class="card rv"><div class="ic">{c.icon}</div><h3>{c.title}</h3><p>{c.text}</p></div>
+                ))}
+              </div>
+            )}
+
+            {(h.appStoreUrl || h.playStoreUrl || h.webAppUrl || h.helpUrl) && (
+              <div class="apps rv" id="app">
+                <div class="apps-txt">
+                  <div class="lab">App CargoVIU®</div>
+                  <h3>{h.appsTitle || 'Descarga la app'}</h3>
+                  {h.appsText && <p>{h.appsText}</p>}
+                </div>
+                <div class="apps-btns">
+                  {h.appStoreUrl && (
+                    <a class="store dk" href={h.appStoreUrl} target="_blank" rel="noopener" aria-label="Descargar en App Store (iPhone)">
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.37 12.6c-.02-2.2 1.8-3.26 1.88-3.31-1.03-1.5-2.62-1.7-3.18-1.73-1.35-.14-2.64.8-3.33.8-.69 0-1.74-.78-2.87-.76a4.24 4.24 0 0 0-3.58 2.18c-1.53 2.65-.39 6.57 1.1 8.72.73 1.05 1.6 2.23 2.73 2.19 1.1-.04 1.51-.71 2.84-.71 1.32 0 1.7.71 2.86.69 1.18-.02 1.93-1.07 2.65-2.13a9.5 9.5 0 0 0 1.2-2.47 3.83 3.83 0 0 1-2.3-3.47ZM14.2 6.13A3.8 3.8 0 0 0 15.07 3.4a3.9 3.9 0 0 0-2.53 1.3 3.63 3.63 0 0 0-.9 2.64 3.2 3.2 0 0 0 2.56-1.21Z" /></svg>
+                      <span><small>Descárgala en</small><b>App Store</b></span>
+                    </a>
+                  )}
+                  {h.playStoreUrl && (
+                    <a class="store dk" href={h.playStoreUrl} target="_blank" rel="noopener" aria-label="Descargar en Google Play (Android)">
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#34d399" d="M3.6 2.3 13.4 12l-9.8 9.7a1.6 1.6 0 0 1-.6-1.3V3.6c0-.5.2-1 .6-1.3Z" /><path fill="#38bdf8" d="m16.7 8.7-3.3 3.3-9.8-9.7c.4-.3 1-.4 1.6-.1l11.5 6.5Z" /><path fill="#f87171" d="m16.7 15.3-11.5 6.5c-.6.3-1.2.2-1.6-.1l9.8-9.7 3.3 3.3Z" /><path fill="#fbbf24" d="m20.3 10.6-3.6-1.9-3.3 3.3 3.3 3.3 3.6-2c1-.6 1-2.1 0-2.7Z" /></svg>
+                      <span><small>Disponible en</small><b>Google Play</b></span>
+                    </a>
+                  )}
+                  {h.webAppUrl && (
+                    <a class="store dk" href={h.webAppUrl} target="_blank" rel="noopener" aria-label="Entrar a la plataforma web">
+                      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2" /><path d="M8 20h8M12 16v4" /></svg>
+                      <span><small>Desde tu computadora</small><b>Plataforma web</b></span>
+                    </a>
+                  )}
+                </div>
+                {h.helpUrl && (
+                  <a class="apps-help" href={h.helpUrl} target="_blank" rel="noopener">
+                    <span class="apps-q" aria-hidden="true">?</span>
+                    <span><b>Centro de ayuda</b>{h.helpNote && <small>{h.helpNote}</small>}</span>
+                    <span class="apps-go" aria-hidden="true">→</span>
+                  </a>
+                )}
+              </div>
+            )}
+          </div>
+        </section>
+      )}
+        </Fragment>
+      )}
+
+      {/* ═════════ PRODUCTOS ═════════ */}
+      {k === 'productos' && (
+        <Fragment>
+      {homeProducts.length > 0 && (
+        <section class="s" id="productos">
+          <div class="wrap">
+            <div class="lab rv">Catálogo</div>
+            <h2 class="h2 rv">{h.productsTitle}</h2>
+            {h.productsText && <p class="sub rv">{h.productsText}</p>}
+            <div class="pgrid">{homeProducts.map((p: any) => <ProductCard p={p} />)}</div>
+            <div class="btns"><a class="btn s" href="/productos">Ver todos los productos →</a></div>
+          </div>
+        </section>
+      )}
+        </Fragment>
+      )}
+
+      {/* ═════════ INDUSTRIAS ═════════ */}
+      {k === 'industrias' && (
+        <Fragment>
+      {industries.length > 0 && (
+        <section class="s alt" id="industrias">
+          <div class="wrap" data-tabs>
+            <div class="lab rv">Sectores e industrias</div>
+            <h2 class="h2 rv">{h.industriesTitle}</h2>
+            {h.industriesText && <p class="sub rv">{h.industriesText}</p>}
+            <div class="tabs rv" role="tablist">
+              {industries.map((i: any, n: number) => (
+                <button type="button" role="tab" data-tab={i.slug} class={n === 0 ? 'on' : ''} aria-selected={n === 0 ? 'true' : 'false'}>{i.icon} {i.name}</button>
+              ))}
+            </div>
+            {industries.map((i: any, n: number) => (
+              <div class="tp" data-panel={i.slug} hidden={n !== 0} role="tabpanel">
+                <IndustryScene industry={i} />
+                <div>
+                  <h3>{i.headline}</h3>
+                  {i.description && <p class="d">{i.description}</p>}
+                  {i.highlight?.title && (i.benefits || []).length > 0 && (
+                    <div class="hl-card"><div class="ic">{i.highlight.icon}</div><div><b>{i.highlight.title}</b><span>{i.highlight.text}</span></div></div>
+                  )}
+                  <a class="more" href={`/industrias/${i.slug}`}>Ver más sobre {i.name} →</a>
+                </div>
+                {(i.benefits || []).length > 0 ? (
+                  <ul>{i.benefits.map((b: any) => <li><b>{b.title}</b><span>{b.text}</span></li>)}</ul>
+                ) : i.highlight?.title && (
+                  <div class="hl-card" style="margin:0;flex-direction:column;text-align:center;justify-content:center"><div class="ic">{i.highlight.icon}</div><div><b>{i.highlight.title}</b><span>{i.highlight.text}</span></div></div>
+                )}
+                {(i.stats || []).length > 0 && (
+                  <div class="istats">{i.stats.map((st: any) => <div><div class="num grad" data-count={st.value} data-suffix={st.suffix || ''}>0{st.suffix || ''}</div><p>{st.label}</p></div>)}</div>
+                )}
+              </div>
             ))}
           </div>
-        )}
-      </div>
-    </section>
-  )}
+        </section>
+      )}
+        </Fragment>
+      )}
 
-  <!-- ═════════ PRODUCTOS ═════════ -->
-  {homeProducts.length > 0 && (
-    <section class="s" id="productos">
-      <div class="wrap">
-        <div class="lab rv">Catálogo</div>
-        <h2 class="h2 rv">{h.productsTitle}</h2>
-        {h.productsText && <p class="sub rv">{h.productsText}</p>}
-        <div class="pgrid">{homeProducts.map((p: any) => <ProductCard p={p} />)}</div>
-        <div class="btns"><a class="btn s" href="/productos">Ver todos los productos →</a></div>
-      </div>
-    </section>
-  )}
-
-  <!-- ═════════ INDUSTRIAS ═════════ -->
-  {industries.length > 0 && (
-    <section class="s alt" id="industrias">
-      <div class="wrap" data-tabs>
-        <div class="lab rv">Sectores e industrias</div>
-        <h2 class="h2 rv">{h.industriesTitle}</h2>
-        {h.industriesText && <p class="sub rv">{h.industriesText}</p>}
-        <div class="tabs rv" role="tablist">
-          {industries.map((i: any, n: number) => (
-            <button type="button" role="tab" data-tab={i.slug} class={n === 0 ? 'on' : ''} aria-selected={n === 0 ? 'true' : 'false'}>{i.icon} {i.name}</button>
-          ))}
-        </div>
-        {industries.map((i: any, n: number) => (
-          <div class="tp" data-panel={i.slug} hidden={n !== 0} role="tabpanel">
-            <div>
-              <h3>{i.headline}</h3>
-              {i.description && <p class="d">{i.description}</p>}
-              {(i.flowSteps || []).length > 0 && <div class="flow">{i.flowSteps.map((f: string) => <i>{f}</i>)}</div>}
-              {i.highlight?.title && (i.benefits || []).length > 0 && (
-                <div class="hl-card"><div class="ic">{i.highlight.icon}</div><div><b>{i.highlight.title}</b><span>{i.highlight.text}</span></div></div>
-              )}
-              <a class="more" href={`/industrias/${i.slug}`}>Ver más sobre {i.name} →</a>
-            </div>
-            {(i.benefits || []).length > 0 ? (
-              <ul>{i.benefits.map((b: any) => <li><b>{b.title}</b><span>{b.text}</span></li>)}</ul>
-            ) : i.highlight?.title && (
-              <div class="hl-card" style="margin:0;flex-direction:column;text-align:center;justify-content:center"><div class="ic">{i.highlight.icon}</div><div><b>{i.highlight.title}</b><span>{i.highlight.text}</span></div></div>
-            )}
-            {(i.stats || []).length > 0 && (
-              <div class="istats">{i.stats.map((st: any) => <div><div class="num grad" data-count={st.value} data-suffix={st.suffix || ''}>0{st.suffix || ''}</div><p>{st.label}</p></div>)}</div>
-            )}
+      {/* ═════════ CIFRAS ═════════ */}
+      {k === 'impacto' && (
+        <Fragment>
+      {(h.stats || []).length > 0 && (
+        <section class="s alt" id="impacto">
+          <div class="wrap">
+            <div class="lab rv">Impacto estimado</div>
+            <h2 class="h2 rv">{h.statsTitle}</h2>
+            <ImpactChart stats={h.stats} />
+            {h.statsNote && <p class="note">{h.statsNote}</p>}
           </div>
-        ))}
-      </div>
-    </section>
-  )}
+        </section>
+      )}
+        </Fragment>
+      )}
 
-  <!-- ═════════ CIFRAS ═════════ -->
-  {(h.stats || []).length > 0 && (
-    <section class="s alt" id="impacto">
-      <div class="wrap">
-        <div class="lab rv">Impacto estimado</div>
-        <h2 class="h2 rv">{h.statsTitle}</h2>
-        <div class="stats">
-          {h.stats.map((st: any) => (
-            <div class="stat rv"><div class="num grad" data-count={st.value} data-suffix={st.suffix || ''}>0{st.suffix || ''}</div><p>{st.label}</p></div>
-          ))}
-        </div>
-        {h.statsNote && <p class="note">{h.statsNote}</p>}
-      </div>
-    </section>
-  )}
-
-  <!-- ═════════ CONTACTO ═════════ -->
-  <section class="cta" id="contacto">
-    <div class="wrap cta-grid">
-      <div>
-        {h.ctaKicker && <div class="kick">{h.ctaKicker}</div>}
-        <h2>{h.ctaTitle}</h2>
-        {h.ctaText && <p class="lead">{h.ctaText}</p>}
-        <div class="contacts">
-          {contactsQr.map((c: any) => (
-            <div class="ct ctq">
-              {c.qr && <div class="qr" set:html={c.qr} title={`Escanea para escribir a ${c.name} por WhatsApp`} />}
-              <div>
-              <b>{c.name}</b>
-              {c.role && <span>{c.role}<br /></span>}
-              {c.email && <a href={`mailto:${c.email}`}>{c.email}</a>}<br />
-              {c.phone && <a href={`tel:+52${String(c.phone).replace(/\D/g, '')}`}>{c.phone}</a>}
-              {c.whatsapp && <span> · <a href={waLink(c.whatsapp, 'Hola, me gustaría agendar una Discovery Session.')} target="_blank" rel="noopener">WhatsApp</a></span>}
-              {c.qr && <small class="qr-t">Escanea el código QR</small>}
-              </div>
+      {/* ═════════ CONTACTO ═════════ */}
+      {k === 'contacto' && (
+        <Fragment>
+      <section class="cta" id="contacto">
+        <div class="wrap cta-grid">
+          <div>
+            {h.ctaKicker && <div class="kick">{h.ctaKicker}</div>}
+            <h2>{h.ctaTitle}</h2>
+            {h.ctaText && <p class="lead">{h.ctaText}</p>}
+            <div class="contacts">
+              {contactsQr.map((c: any) => (
+                <div class="ct ctq">
+                  {c.qr && <div class="qr" set:html={c.qr} title={`Escanea para escribir a ${c.name} por WhatsApp`} />}
+                  <div>
+                  <b>{c.name}</b>
+                  {c.role && <span>{c.role}<br /></span>}
+                  {c.email && <a href={`mailto:${c.email}`}>{c.email}</a>}<br />
+                  {c.phone && <a href={`tel:+52${String(c.phone).replace(/\D/g, '')}`}>{c.phone}</a>}
+                  {c.whatsapp && <span> · <a href={waLink(c.whatsapp, 'Hola, me gustaría agendar una Discovery Session.')} target="_blank" rel="noopener">WhatsApp</a></span>}
+                  {c.qr && <small class="qr-t">Escanea el código QR</small>}
+                  </div>
+                </div>
+              ))}
             </div>
-          ))}
+            {wa && <div class="btns"><a class="btn wa" href={wa} target="_blank" rel="noopener">Escribir por WhatsApp</a></div>}
+            <SocialLinks social={s?.social} variant="row" title="Síguenos" />
+          </div>
+          <ContactForm />
         </div>
-        {wa && <div class="btns"><a class="btn wa" href={wa} target="_blank" rel="noopener">Escribir por WhatsApp</a></div>}
-      </div>
-      <ContactForm />
-    </div>
-  </section>
+      </section>
+        </Fragment>
+      )}
+    </Fragment>
+  ))}
 </Base>
 
 <script>

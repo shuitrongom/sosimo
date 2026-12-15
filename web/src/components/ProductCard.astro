@@ -7,8 +7,8 @@ const cover = p.images?.[0]
 const preset = p.previewShape || p.category || 'tracker'
 ---
 
-<a class="pc rv" href={`/productos/${p.slug}`} data-cat={p.category}>
-  <div class="im">
+<article class="pc pc-m rv" data-cat={p.category}>
+  <button class="im" type="button" data-pm-open={JSON.stringify({slug: p.slug, tab: '3d'})} aria-label={`Ver ${p.name} en 3D`}>
     {
       cover ? (
         <img src={img(cover, 640)} alt={cover.alt || p.name} loading="lazy" width="640" height="480" />
@@ -20,14 +20,25 @@ const preset = p.previewShape || p.category || 'tracker'
       )
     }
     <span class="b3d">3D</span>
-  </div>
+    <span class="pc-ov" aria-hidden="true"><span class="pc-cube"><i></i><i></i><i></i></span>Ver en 3D</span>
+  </button>
   <div class="bd">
     <span class="cat">{cats[p.category] || 'Producto'}</span>
-    <h3>{p.name}</h3>
+    <h3><a href={`/productos/${p.slug}`}>{p.name}</a></h3>
     {p.tagline && <p>{p.tagline}</p>}
-    <span class="go">Ver en 3D y detalles →</span>
+    <div class="pc-act">
+      <button type="button" class="pc-b" data-pm-open={JSON.stringify({slug: p.slug, tab: '3d'})}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 7.5v9L12 21l8-4.5v-9Z M4 7.5 12 12l8-4.5M12 12v9" /></svg>3D
+      </button>
+      {(p.images || []).length > 0 && (
+        <button type="button" class="pc-b" data-pm-open={JSON.stringify({slug: p.slug, tab: 'fotos'})}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /><circle cx="9" cy="10" r="2" /><path d="m21 16-5-5-8 8" /></svg>Fotos
+        </button>
+      )}
+      <a class="go" href={`/productos/${p.slug}`}>Ficha completa →</a>
+    </div>
   </div>
-</a>
+</article>
 
 <script>
   // Las miniaturas 3D se dibujan cuando las tarjetas están por aparecer en pantalla

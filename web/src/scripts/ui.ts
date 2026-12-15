@@ -500,3 +500,27 @@ $$('[data-dash-wrap]').forEach((wrap) => {
   }, 1400)
   setInterval(() => visible && !document.hidden && pushAlert(), 3600)
 })
+
+// ───────── Inicio: el panel de información sigue al producto elegido en el visor 3D
+document.addEventListener('v3:product', (e) => {
+  const slug = (e as CustomEvent).detail?.slug
+  const box = (e.target as HTMLElement).closest('.pv')?.querySelector('[data-pinfo]')
+  if (!box || !slug) return
+  box.querySelectorAll<HTMLElement>('[data-pinfo-item]').forEach((el) => (el.hidden = el.dataset.pinfoItem !== slug))
+})
+
+// ───────── Animaciones SVG de industrias: se pausan fuera de pantalla y con "reducir movimiento"
+{
+  const scenes = Array.from(document.querySelectorAll<SVGSVGElement>('svg.isc'))
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches
+  if (scenes.length) {
+    const io = new IntersectionObserver((es) =>
+      es.forEach((x) => {
+        const svg = x.target as SVGSVGElement
+        if (x.isIntersecting && !still) svg.unpauseAnimations()
+        else svg.pauseAnimations()
+      }),
+    )
+    scenes.forEach((s) => { s.pauseAnimations(); io.observe(s) })
+  }
+}

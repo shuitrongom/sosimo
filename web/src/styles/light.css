@@ -1,0 +1,518 @@
+/* ───────── GENERADO por tools/light-theme.cjs: no editar a mano ─────────
+   Ajustes manuales del modo claro: src/styles/light-base.css */
+
+/* ── global.css ── */
+:root[data-theme='light'] .skip:not(.dk, .dk *) {
+  color: #808080;
+}
+:root[data-theme='light'] .site-header.solid:not(.dk, .dk *) {
+  background: rgba(245, 247, 251, 0.82);
+}
+:root[data-theme='light'] .nav a:hover:not(.dk, .dk *) {
+  color: #0b1324;
+}
+:root[data-theme='light'] .burger:not(.dk, .dk *) {
+  color: #0b1324;
+}
+@media (max-width: 900px) {
+  :root[data-theme='light'] .nav:not(.dk, .dk *) {
+    background: rgba(245, 247, 251, 0.97);
+  }
+}
+:root[data-theme='light'] .btn:not(.dk, .dk *) {
+  color: #0b1324;
+}
+:root[data-theme='light'] .btn.s:not(.dk, .dk *) {
+  background: rgba(15, 23, 42, 0.066);
+  border: 1px solid rgba(15, 23, 42, 0.234);
+}
+:root[data-theme='light'] .btn.s:hover:not(.dk, .dk *) {
+  background: rgba(15, 23, 42, 0.132);
+}
+:root[data-theme='light'] .pl:not(.dk, .dk *)::after {
+  border-left: 9px solid #eef1f8;
+}
+:root[data-theme='light'] .hero:not(.dk, .dk *)::before {
+  background: linear-gradient(90deg, rgba(245, 247, 251, 0.92) 0%, rgba(245, 247, 251, 0.55) 45%, rgba(245, 247, 251, 0.08) 100%);
+}
+:root[data-theme='light'] .hero .lead:not(.dk, .dk *) {
+  color: #465f86;
+}
+:root[data-theme='light'] .tags span:not(.dk, .dk *) {
+  color: #315f9b;
+  background: rgba(15, 23, 42, 0.055);
+}
+:root[data-theme='light'] .chip:not(.dk, .dk *) {
+  background: rgba(238, 242, 249, 0.78);
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.122);
+}
+:root[data-theme='light'] .chip b:not(.dk, .dk *) {
+  color: #0b1324;
+}
+:root[data-theme='light'] .chip.al b:not(.dk, .dk *) {
+  color: #c50707;
+}
+@media (max-width: 900px) {
+  :root[data-theme='light'] .hero:not(.dk, .dk *)::before {
+    background: linear-gradient(180deg, rgba(245, 247, 251, 0.9), rgba(245, 247, 251, 0.4) 60%, rgba(245, 247, 251, 0.2));
+  }
+}
+:root[data-theme='light'] .mq span:not(.dk, .dk *) {
+  color: #617390;
+}
+:root[data-theme='light'] .card:not(.dk, .dk *) {
+  background: linear-gradient(160deg, var(--card), #f0f4f9);
+}
+:root[data-theme='light'] .viewer:not(.dk, .dk *) {
+  background: radial-gradient(ellipse 70% 55% at 50% 55%, rgba(14, 165, 233, .2), transparent 70%), linear-gradient(180deg, #edf2f8, #f5f7fb);
+  box-shadow: 0 40px 90px rgba(15, 23, 42, 0.158), inset 0 0 80px rgba(14, 165, 233, .05);
+}
+:root[data-theme='light'] .vh .deg:not(.dk, .dk *) {
+  color: #0b1324;
+}
+:root[data-theme='light'] .vbar:not(.dk, .dk *) {
+  background: rgba(241, 244, 250, 0.82);
+}
+:root[data-theme='light'] .vbar button:not(.dk, .dk *) {
+  color: #3f5e8d;
+}
+:root[data-theme='light'] .vbar button:hover:not(.dk, .dk *) {
+  background: rgba(15, 23, 42, 0.088);
+}
+:root[data-theme='light'] .hs .pill:not(.dk, .dk *) {
+  background: rgba(241, 244, 250, 0.88);
+}
+:root[data-theme='light'] .vcap:not(.dk, .dk *) {
+  color: #65799a;
+}
+:root[data-theme='light'] .si:not(.dk, .dk *) {
+  background: linear-gradient(160deg, var(--card), #eff3f9);
+}
+:root[data-theme='light'] .stp:not(.dk, .dk *) {
+  background: linear-gradient(160deg, var(--card), #f0f4f9);
+}
+:root[data-theme='light'] .pc:not(.dk, .dk *) {
+  background: linear-gradient(160deg, var(--card), #f0f4f9);
+}
+:root[data-theme='light'] .pc .im:not(.dk, .dk *) {
+  background: radial-gradient(circle at 50% 60%, rgba(14, 165, 233, .22), transparent 65%), #edf2f8;
+}
+:root[data-theme='light'] .filters button:not(.dk, .dk *),
+:root[data-theme='light'] .tabs button:not(.dk, .dk *) {
+  color: #445e88;
+  background: rgba(15, 23, 42, 0.044);
+}
+:root[data-theme='light'] .filters button:hover:not(.dk, .dk *),
+:root[data-theme='light'] .tabs button:hover:not(.dk, .dk *) {
+  background: rgba(15, 23, 42, 0.099);
+}
+:root[data-theme='light'] .tp:not(.dk, .dk *) {
+  background: linear-gradient(160deg, var(--card), #f0f4f9);
+}
+:root[data-theme='light'] .tp li:not(.dk, .dk *),
+:root[data-theme='light'] .blist li:not(.dk, .dk *) {
+  background: rgba(15, 23, 42, 0.039);
+}
+:root[data-theme='light'] .vid:not(.dk, .dk *) {
+  background: radial-gradient(circle at 25% 25%, rgba(14, 165, 233, .28), transparent 60%), linear-gradient(135deg, #e7edf6, #f2f4fa);
+}
+:root[data-theme='light'] .stat:not(.dk, .dk *) {
+  background: linear-gradient(160deg, var(--card), #f0f4f9);
+}
+:root[data-theme='light'] .faqs details:not(.dk, .dk *) {
+  background: linear-gradient(160deg, var(--card), #f0f4f9);
+}
+:root[data-theme='light'] .form:not(.dk, .dk *) {
+  background: linear-gradient(160deg, var(--card), #f0f4f9);
+}
+:root[data-theme='light'] .form input:not(.dk, .dk *),
+:root[data-theme='light'] .form select:not(.dk, .dk *),
+:root[data-theme='light'] .form textarea:not(.dk, .dk *) {
+  background: rgba(15, 23, 42, 0.044);
+}
+:root[data-theme='light'] .form select option:not(.dk, .dk *) {
+  background: #eaeff7;
+}
+:root[data-theme='light'] .footer:not(.dk, .dk *) {
+  background: #f7f8fc;
+}
+:root[data-theme='light'] .footer a:not(.dk, .dk *) {
+  color: #435e89;
+}
+:root[data-theme='light'] .footer a:hover:not(.dk, .dk *) {
+  color: #0b1324;
+}
+:root[data-theme='light'] .crumbs a:hover:not(.dk, .dk *) {
+  color: #0b1324;
+}
+:root[data-theme='light'] .gal .main:not(.dk, .dk *) {
+  background: radial-gradient(circle at 50% 60%, rgba(14, 165, 233, .2), transparent 65%), #edf2f8;
+}
+:root[data-theme='light'] .gal .th button:not(.dk, .dk *) {
+  background: #edf2f8;
+}
+:root[data-theme='light'] .hl li:not(.dk, .dk *) {
+  color: #3d5d8f;
+}
+:root[data-theme='light'] .panelbox:not(.dk, .dk *) {
+  background: linear-gradient(160deg, var(--card), #f0f4f9);
+}
+:root[data-theme='light'] .prose:not(.dk, .dk *) {
+  color: #3d5d8f;
+}
+:root[data-theme='light'] .prose h2:not(.dk, .dk *) {
+  color: #0b1324;
+}
+:root[data-theme='light'] .prose h3:not(.dk, .dk *) {
+  color: #0b1324;
+}
+:root[data-theme='light'] #modal:not(.dk, .dk *) {
+  background: rgba(249, 250, 253, 0.9);
+}
+:root[data-theme='light'] .mbox:not(.dk, .dk *) {
+  background: #fbfbfb;
+}
+:root[data-theme='light'] .mv:not(.dk, .dk *) {
+  background: #fbfbfb;
+}
+:root[data-theme='light'] .mv .soon b:not(.dk, .dk *) {
+  color: #0b1324;
+}
+:root[data-theme='light'] .mt:not(.dk, .dk *) {
+  background: #eff3f9;
+}
+:root[data-theme='light'] .mx:not(.dk, .dk *) {
+  background: rgba(251, 251, 251, 0.65);
+  color: #0b1324;
+}
+:root[data-theme='light'] .chat-hi:not(.dk, .dk *) {
+  color: #607b9f;
+  box-shadow: 0 14px 40px rgba(15, 23, 42, 0.14);
+}
+:root[data-theme='light'] .chat-hi-x:not(.dk, .dk *) {
+  color: #6b7c94;
+}
+:root[data-theme='light'] .chat:not(.dk, .dk *) {
+  background: #ecf0f8;
+  box-shadow: 0 30px 80px rgba(15, 23, 42, 0.18);
+}
+:root[data-theme='light'] .chat-h button:not(.dk, .dk *) {
+  color: #0b1324;
+}
+:root[data-theme='light'] .msg.bot:not(.dk, .dk *) {
+  background: rgba(15, 23, 42, 0.077);
+}
+:root[data-theme='light'] .chat-q button:not(.dk, .dk *),
+:root[data-theme='light'] .chat-act:not(.dk, .dk *) {
+  color: #0c81c0;
+}
+:root[data-theme='light'] .chat-act.wa:not(.dk, .dk *) {
+  color: #15b74e;
+}
+:root[data-theme='light'] .chat-f input:not(.dk, .dk *) {
+  background: rgba(15, 23, 42, 0.055);
+}
+
+/* ── wow.css ── */
+:root[data-theme='light'] #pre:not(.dk, .dk *) {
+  background: #f8f9fc;
+}
+:root[data-theme='light'] .pre-logo span:nth-child(n+4):not(.dk, .dk *) {
+  color: #3c6090;
+}
+:root[data-theme='light'] .pre-bar:not(.dk, .dk *) {
+  background: rgba(15, 23, 42, 0.088);
+}
+:root[data-theme='light'] .ship:not(.dk, .dk *) {
+  background: linear-gradient(160deg, rgba(233, 238, 247, 0.86), rgba(241, 244, 250, 0.86));
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.158);
+}
+:root[data-theme='light'] .live:not(.dk, .dk *) {
+  color: #18b450;
+}
+:root[data-theme='light'] .ship-r i:not(.dk, .dk *) {
+  background: repeating-linear-gradient(90deg, rgba(208, 215, 225, 0.5) 0 5px, transparent 5px 10px);
+}
+:root[data-theme='light'] .ship-track:not(.dk, .dk *) {
+  background: rgba(15, 23, 42, 0.088);
+}
+:root[data-theme='light'] .ship-g div:not(.dk, .dk *) {
+  background: rgba(15, 23, 42, 0.044);
+}
+:root[data-theme='light'] .ship-g b:not(.dk, .dk *) {
+  color: #0b1324;
+}
+:root[data-theme='light'] .hl-card .ic:not(.dk, .dk *) {
+  background: rgba(245, 247, 251, 0.6);
+}
+:root[data-theme='light'] .hl-card span:not(.dk, .dk *) {
+  color: #445f88;
+}
+:root[data-theme='light'] .istats div:not(.dk, .dk *) {
+  background: rgba(15, 23, 42, 0.039);
+}
+:root[data-theme='light'] .dash:not(.dk, .dk *) {
+  background: linear-gradient(180deg, #ebeff7, #f1f4fa);
+  box-shadow: 0 60px 120px rgba(15, 23, 42, 0.18), 0 0 0 1px rgba(255, 255, 255, 0.03) inset;
+}
+:root[data-theme='light'] .dash-top:not(.dk, .dk *) {
+  background: rgba(15, 23, 42, 0.022);
+}
+:root[data-theme='light'] .dash-top .url:not(.dk, .dk *) {
+  background: rgba(15, 23, 42, 0.055);
+}
+:root[data-theme='light'] .dash-side i:not(.dk, .dk *) {
+  background: rgba(15, 23, 42, 0.044);
+}
+:root[data-theme='light'] .dash-map:not(.dk, .dk *) {
+  background: radial-gradient(circle at 60% 40%, rgba(14, 165, 233, .12), transparent 60%), #f0f4f9;
+}
+:root[data-theme='light'] .dash-map .lbl:not(.dk, .dk *) {
+  background: rgba(241, 244, 250, 0.85);
+}
+:root[data-theme='light'] .dcard:not(.dk, .dk *) {
+  background: rgba(15, 23, 42, 0.039);
+}
+:root[data-theme='light'] .metric:not(.dk, .dk *) {
+  border-bottom: 1px dashed rgba(15, 23, 42, 0.078);
+}
+:root[data-theme='light'] .metric b:not(.dk, .dk *) {
+  color: #0053cc;
+}
+:root[data-theme='light'] .metric b.up:not(.dk, .dk *) {
+  color: #0589c7;
+}
+:root[data-theme='light'] .alert:not(.dk, .dk *) {
+  border-bottom: 1px solid rgba(15, 23, 42, 0.065);
+}
+:root[data-theme='light'] .phone:not(.dk, .dk *) {
+  background: #f2f5f9;
+  border: 1px solid rgba(15, 23, 42, 0.156);
+  box-shadow: 0 40px 80px rgba(15, 23, 42, 0.18);
+}
+:root[data-theme='light'] .phone .scr:not(.dk, .dk *) {
+  background: linear-gradient(180deg, #dfe8f3, #edf2f8);
+}
+:root[data-theme='light'] .phone .notch:not(.dk, .dk *) {
+  background: #fbfbfb;
+}
+:root[data-theme='light'] .push:not(.dk, .dk *) {
+  background: rgba(15, 23, 42, 0.11);
+}
+:root[data-theme='light'] .phone .gauge b:not(.dk, .dk *) {
+  color: #0b1324;
+}
+:root[data-theme='light'] .qr:not(.dk, .dk *) {
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.122);
+}
+:root[data-theme='light'] .b3d:not(.dk, .dk *) {
+  background: rgba(241, 244, 250, 0.8);
+}
+:root[data-theme='light'] .cinema-frame:not(.dk, .dk *) {
+  background: #fbfbfb;
+  box-shadow: 0 40px 100px rgba(15, 23, 42, 0.18), 0 0 80px rgba(14, 165, 233, .18);
+}
+:root[data-theme='light'] .cinema.vert .cinema-frame:not(.dk, .dk *) {
+  border: 8px solid #f2f5f9;
+  outline: 1px solid rgba(15, 23, 42, 0.156);
+}
+:root[data-theme='light'] .cinema-frame:not(.dk, .dk *)::after {
+  background: linear-gradient(180deg, transparent 60%, rgba(245, 247, 251, 0.65)), repeating-linear-gradient(0deg, rgba(15, 23, 42, 0.028) 0 1px, transparent 1px 3px);
+}
+:root[data-theme='light'] .cinema-hud:not(.dk, .dk *) {
+  color: #3c6090;
+}
+:root[data-theme='light'] .cinema-hud span:first-child:not(.dk, .dk *) {
+  color: #c50707;
+}
+:root[data-theme='light'] .vcard:not(.dk, .dk *) {
+  background: #edf2f8;
+}
+:root[data-theme='light'] .vcard .vbg:not(.dk, .dk *) {
+  background: radial-gradient(circle at 30% 30%, rgba(14, 165, 233, .3), transparent 60%), #e7edf6;
+}
+:root[data-theme='light'] .vov:not(.dk, .dk *) {
+  background: linear-gradient(180deg, transparent 35%, rgba(247, 249, 252, 0.9));
+}
+:root[data-theme='light'] .vov span:not(.vp):not(.dk, .dk *) {
+  color: #445f88;
+}
+
+/* ── v2.css ── */
+:root[data-theme='light'] .alt:not(.dk, .dk *) {
+  background: linear-gradient(180deg, rgba(239, 242, 249, 0.72), rgba(239, 242, 249, 0.5));
+}
+:root[data-theme='light'] .nav a[data-nav].active:not(.dk, .dk *) {
+  color: #0b1324;
+}
+:root[data-theme='light'] .dock:not(.dk, .dk *) {
+  background: rgba(241, 244, 250, 0.78);
+  box-shadow: 0 18px 50px rgba(15, 23, 42, 0.158);
+}
+:root[data-theme='light'] .dock-b:not(.dk, .dk *) {
+  color: #2e5c9e;
+}
+:root[data-theme='light'] .dock-b:hover:not(.dk, .dk *) {
+  background: rgba(15, 23, 42, 0.088);
+  color: #0b1324;
+}
+:root[data-theme='light'] .sdots a:not(.dk, .dk *) {
+  background: rgba(208, 215, 225, 0.35);
+}
+:root[data-theme='light'] .sdots span:not(.dk, .dk *) {
+  color: #0b1324;
+  background: rgba(241, 244, 250, 0.9);
+}
+:root[data-theme='light'] .crumbs:not(.dk, .dk *) {
+  background: rgba(15, 23, 42, 0.044);
+}
+:root[data-theme='light'] .v3-ctrl:not(.dk, .dk *) {
+  background: rgba(241, 244, 250, 0.7);
+}
+:root[data-theme='light'] .v3-ctrl button:not(.dk, .dk *) {
+  color: #3f5e8d;
+}
+:root[data-theme='light'] .v3-ctrl button:hover:not(.dk, .dk *) {
+  background: rgba(15, 23, 42, 0.088);
+}
+:root[data-theme='light'] .v3-rail button:not(.dk, .dk *) {
+  background: rgba(15, 23, 42, 0.033);
+}
+:root[data-theme='light'] .v3-rail button:hover:not(.dk, .dk *) {
+  color: #0b1324;
+}
+:root[data-theme='light'] .v3-rail button.on:not(.dk, .dk *) {
+  color: #0b1324;
+}
+:root[data-theme='light'] .v3-link b:not(.dk, .dk *) {
+  color: #0b1324;
+}
+:root[data-theme='light'] .pph span:not(.dk, .dk *) {
+  background: #edf2f8;
+}
+:root[data-theme='light'] .cinema-ctl:not(.dk, .dk *) {
+  background: linear-gradient(160deg, rgba(14, 165, 233, .1), rgba(239, 242, 249, 0.7) 55%);
+  box-shadow: 0 20px 60px rgba(15, 23, 42, 0.122);
+}
+:root[data-theme='light'] section.cinema.wide .cinema-now:not(.dk, .dk *) {
+  color: #3c6090;
+}
+:root[data-theme='light'] .cinema-desc:not(.dk, .dk *) {
+  color: #445f88;
+}
+:root[data-theme='light'] section.cinema.wide .cinema-frame:not(.dk, .dk *) {
+  background: linear-gradient(#fbfbfb, #fbfbfb) padding-box,
+    conic-gradient(from var(--ang), #0ea5e9, #8b5cf6, #38bdf8 40%, rgba(56, 189, 248, .15) 60%, #0ea5e9) border-box;
+  box-shadow: 0 50px 120px rgba(15, 23, 42, 0.18), 0 0 90px rgba(14, 165, 233, .22);
+}
+:root[data-theme='light'] section.cinema.wide .cinema-frame:not(.dk, .dk *)::after {
+  background: radial-gradient(ellipse at center, transparent 72%, rgba(251, 251, 251, 0.28));
+}
+:root[data-theme='light'] .vfi-card:not(.dk, .dk *) {
+  background: #edf2f8;
+  box-shadow: 0 30px 60px rgba(15, 23, 42, 0.18);
+}
+:root[data-theme='light'] .vfi.on .vfi-card:not(.dk, .dk *) {
+  box-shadow: 0 0 0 1px #38bdf8, 0 0 50px rgba(56, 189, 248, .45), 0 30px 70px rgba(15, 23, 42, 0.18);
+}
+:root[data-theme='light'] .vfi-card .vbg:not(.dk, .dk *) {
+  background: radial-gradient(circle at 30% 30%, rgba(14, 165, 233, .3), transparent 60%), #e7edf6;
+}
+:root[data-theme='light'] .vfi-shine:not(.dk, .dk *) {
+  background: linear-gradient(115deg, transparent 35%, rgba(15, 23, 42, 0.198) 50%, transparent 65%);
+}
+:root[data-theme='light'] .vfi-now:not(.dk, .dk *) {
+  color: #0b1324;
+}
+:root[data-theme='light'] .vfi.on .vfi-t:not(.dk, .dk *) {
+  color: #078bc5;
+}
+:root[data-theme='light'] .vflow-nav:not(.dk, .dk *) {
+  background: rgba(239, 242, 249, 0.7);
+  color: #0b1324;
+}
+:root[data-theme='light'] .vflow-dots i:not(.dk, .dk *) {
+  background: rgba(208, 215, 225, 0.35);
+}
+
+/* ── v3.css ── */
+:root[data-theme='light'] .theme:not(.dk, .dk *) {
+  background: rgba(239, 242, 249, 0.72);
+}
+:root[data-theme='light'] .theme button[aria-checked='true']:not(.dk, .dk *) {
+  box-shadow: 0 4px 14px rgba(14, 165, 233, .45), inset 0 0 0 1px rgba(255, 255, 255, 0.25);
+}
+@media print {
+  :root[data-theme='light'] body::after {
+    color: #808080;
+  }
+}
+:root[data-theme='light'] .soc-a:not(.dk, .dk *) {
+  background: rgba(15, 23, 42, 0.055);
+}
+:root[data-theme='light'] .soc-a:hover:not(.dk, .dk *) {
+  color: #0b1324;
+}
+:root[data-theme='light'] .soc-a.soc-tiktok:hover:not(.dk, .dk *),
+:root[data-theme='light'] .soc-a.soc-x:hover:not(.dk, .dk *) {
+  background: #f6f6f6;
+}
+:root[data-theme='light'] .soc-rail:not(.dk, .dk *) {
+  background: rgba(241, 244, 250, 0.55);
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.087);
+}
+:root[data-theme='light'] .pi-specs div:not(.dk, .dk *) {
+  background: rgba(15, 23, 42, 0.022);
+}
+:root[data-theme='light'] .store:not(.dk, .dk *) {
+  background: #f8fafc;
+  color: #0b1324;
+  border: 1px solid rgba(15, 23, 42, 0.234);
+}
+:root[data-theme='light'] .tp-vis:not(.dk, .dk *) {
+  background: #edf1f8;
+}
+:root[data-theme='light'] .tp-vis:not(.dk, .dk *)::after {
+  background: linear-gradient(180deg, transparent 60%, rgba(237, 241, 248, 0.55));
+}
+:root[data-theme='light'] .tp-cap:not(.dk, .dk *) {
+  color: #0b1324;
+  background: rgba(237, 241, 248, 0.72);
+}
+:root[data-theme='light'] .tp-cap em:not(.dk, .dk *) {
+  border-left: 1px solid rgba(15, 23, 42, 0.325);
+}
+:root[data-theme='light'] .imp-bar:not(.dk, .dk *) {
+  background: rgba(15, 23, 42, 0.066);
+}
+:root[data-theme='light'] .imp-stage:not(.dk, .dk *) {
+  background: radial-gradient(500px 260px at 70% 80%, rgba(14, 165, 233, .16), transparent 70%),
+    radial-gradient(400px 220px at 10% 0%, rgba(139, 92, 246, .14), transparent 70%),
+    linear-gradient(160deg, #ebf0f8, #f2f5fa);
+  color: #30589c;
+}
+:root[data-theme='light'] .imp-kind:not(.dk, .dk *) {
+  color: #0589c7;
+}
+:root[data-theme='light'] .ib .s:not(.dk, .dk *) {
+  background: linear-gradient(180deg, #0ea5e9, #1e3a8a 60%, #e2daf1);
+}
+:root[data-theme='light'] .ib.pre .f:not(.dk, .dk *) {
+  background: linear-gradient(180deg, #fca5a5, #b91c1c 70%, #f3dfdf);
+}
+:root[data-theme='light'] .imp-axis:not(.dk, .dk *) {
+  color: #44536b;
+}
+:root[data-theme='light'] .imp-axis span:nth-child(2):not(.dk, .dk *) {
+  color: #0589c7;
+}
+:root[data-theme='light'] .imp-leg:not(.dk, .dk *) {
+  color: #364659;
+}
+:root[data-theme='light'] .imp-how:not(.dk, .dk *) {
+  color: #466186;
+}
+:root[data-theme='light'] .imp-ill:not(.dk, .dk *) {
+  color: #6b7c94;
+}
+

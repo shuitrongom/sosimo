@@ -1,0 +1,57 @@
+---
+// Modal de producto: "Vista 3D" (el mismo visor 3D, con todos los productos) y "Fotos"
+// (carrusel 3D con zoom). Se abre con cualquier elemento que tenga data-pm-open='{"slug":"…","tab":"3d|fotos","i":0}'.
+// Nadie sale de la página para ver fotos o el 3D.
+import ProductViewer from './ProductViewer.astro'
+import {getProducts, img} from '../lib/sanity'
+const products = (await getProducts()) || []
+const data = products.map((p: any) => ({
+  slug: p.slug,
+  name: p.name,
+  tagline: p.tagline || '',
+  photos: (p.images || []).map((im: any) => ({full: img(im, 1600), th: img(im, 200, 200), alt: im.alt || p.name})),
+}))
+---
+
+{products.length > 0 && (
+  <div class="pm" id="pm" role="dialog" aria-modal="true" aria-labelledby="pm-name" hidden data-pm={JSON.stringify(data)}>
+    <div class="pm-bg" data-pm-close></div>
+    <div class="pm-box dk">
+      <div class="pm-head">
+        <div>
+          <span class="pm-k">Producto</span>
+          <b id="pm-name" data-pm-name></b>
+          <span class="pm-tag" data-pm-tag></span>
+        </div>
+        <div class="pm-tabs" role="tablist" aria-label="Ver producto">
+          <button type="button" role="tab" data-pm-tab="3d">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 7.5v9L12 21l8-4.5v-9Z M4 7.5 12 12l8-4.5M12 12v9" /></svg>Vista 3D
+          </button>
+          <button type="button" role="tab" data-pm-tab="fotos">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /><circle cx="9" cy="10" r="2" /><path d="m21 16-5-5-8 8" /></svg>Fotos
+          </button>
+        </div>
+        <button class="pm-x" type="button" data-pm-close aria-label="Cerrar">✕</button>
+      </div>
+
+      <div class="pm-pane pm-3d" data-pm-pane="3d">
+        <ProductViewer product={products[0]} products={products} />
+      </div>
+
+      <div class="pm-pane pm-ph dk" data-pm-pane="fotos" hidden>
+        <div class="pm-stage" data-pm-stage tabindex="0" aria-label="Fotos del producto. Usa las flechas o desliza para cambiar.">
+          <div class="pm-ring" data-pm-ring></div>
+          <button class="pm-nav prev" type="button" data-pm-prev aria-label="Foto anterior">‹</button>
+          <button class="pm-nav next" type="button" data-pm-next aria-label="Foto siguiente">›</button>
+          <span class="pm-hint">Toca la foto para acercar · desliza para cambiar</span>
+        </div>
+        <div class="pm-thumbs" data-pm-thumbs></div>
+        <p class="pm-alt" data-pm-alt></p>
+      </div>
+    </div>
+  </div>
+)}
+
+<script>
+  import '../scripts/pmodal'
+</script>

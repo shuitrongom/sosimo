@@ -1,0 +1,93 @@
+---
+// "Portafolio integral": cada servicio del panel con una animación que explica qué es.
+// La animación se elige por el título (dispositivo, IA, nube, soporte); si no coincide, por posición.
+// Son ilustraciones; el texto sale del panel.
+interface Props {
+  items?: {icon?: string; title?: string; text?: string; tag?: string}[]
+}
+const {items = []} = Astro.props
+const order = ['iot', 'ai', 'cloud', 'help']
+const kindOf = (t = '', n: number) => {
+  t = t.toLowerCase()
+  if (/dispositiv|iot|hardware|sensor/.test(t)) return 'iot'
+  if (/\bai\b|\bia\b|agente|inteligen/.test(t)) return 'ai'
+  if (/nube|cloud|datos/.test(t)) return 'cloud'
+  if (/soporte|ayuda|capacita|asesor/.test(t)) return 'help'
+  return order[n % 4]
+}
+---
+
+<div class="pf">
+  {items.map((c, n) => {
+    const k = kindOf(c.title, n)
+    return (
+      <div class="card pf-c rv" style={`--i:${n}`}>
+        <div class={`pf-vis dk pf-${k}`} aria-hidden="true">
+          {k === 'iot' && (
+            <svg viewBox="0 0 200 110">
+              <circle cx="100" cy="58" r="40" fill="none" stroke="rgba(56,189,248,.25)" stroke-dasharray="3 5" />
+              <circle cx="100" cy="58" r="26" fill="none" stroke="rgba(139,92,246,.3)" />
+              <g class="pf-orb"><circle cx="140" cy="58" r="4" fill="#38bdf8" /><circle cx="60" cy="58" r="3" fill="#a78bfa" /></g>
+              <rect x="82" y="44" width="36" height="28" rx="7" fill="#0ea5e9" />
+              <rect x="87" y="49" width="26" height="18" rx="4" fill="#e0f2fe" fill-opacity=".9" />
+              <circle cx="100" cy="58" r="3.5" fill="#0ea5e9" />
+              <circle class="pf-ping" cx="100" cy="58" r="20" fill="none" stroke="#38bdf8" stroke-width="2" />
+              <g font-family="Inter, sans-serif" font-size="8" font-weight="800" fill="#bae6fd">
+                <text class="pf-t t1" x="18" y="22">°C</text><text class="pf-t t2" x="166" y="24">% HR</text><text class="pf-t t3" x="16" y="100">Luz</text><text class="pf-t t4" x="158" y="100">Golpes</text>
+              </g>
+            </svg>
+          )}
+          {k === 'ai' && (
+            <svg viewBox="0 0 200 110">
+              <g stroke="rgba(56,189,248,.35)" stroke-width="1.4">
+                <path class="pf-l" d="M30 28 L78 20 M30 28 L78 55 M30 82 L78 55 M30 82 L78 90 M78 20 L126 38 M78 55 L126 38 M78 55 L126 72 M78 90 L126 72 M126 38 L170 55 M126 72 L170 55" />
+              </g>
+              <g class="pf-nodes">
+                <circle cx="30" cy="28" r="6" fill="#0ea5e9" /><circle cx="30" cy="82" r="6" fill="#0ea5e9" />
+                <circle cx="78" cy="20" r="6" fill="#8b5cf6" /><circle cx="78" cy="55" r="6" fill="#8b5cf6" /><circle cx="78" cy="90" r="6" fill="#8b5cf6" />
+                <circle cx="126" cy="38" r="6" fill="#38bdf8" /><circle cx="126" cy="72" r="6" fill="#38bdf8" />
+                <circle cx="170" cy="55" r="9" fill="#22c55e" />
+              </g>
+              <path d="M165 55l4 4 7-8" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" />
+              <circle r="3" fill="#fff"><animateMotion dur="2.2s" repeatCount="indefinite" path="M30 28 L78 55 L126 38 L170 55" /></circle>
+              <circle r="3" fill="#fff"><animateMotion dur="2.2s" begin="1.1s" repeatCount="indefinite" path="M30 82 L78 90 L126 72 L170 55" /></circle>
+            </svg>
+          )}
+          {k === 'cloud' && (
+            <svg viewBox="0 0 200 110">
+              <path d="M132 40a24 24 0 0 0-46-6 20 20 0 0 0-4 40h52a17 17 0 0 0-2-34Z" fill="#12305a" stroke="#38bdf8" stroke-width="2" />
+              <g fill="#38bdf8" class="pf-up">
+                <rect x="96" y="54" width="6" height="10" rx="2" /><rect x="106" y="48" width="6" height="16" rx="2" /><rect x="116" y="42" width="6" height="22" rx="2" />
+              </g>
+              <g class="pf-srv">
+                <rect x="26" y="66" width="44" height="12" rx="3" fill="#0d2546" stroke="#38bdf8" stroke-opacity=".5" />
+                <rect x="26" y="82" width="44" height="12" rx="3" fill="#0d2546" stroke="#38bdf8" stroke-opacity=".5" />
+                <circle class="b1" cx="62" cy="72" r="2.4" fill="#22c55e" /><circle class="b2" cx="62" cy="88" r="2.4" fill="#22c55e" />
+                <rect x="140" y="70" width="40" height="28" rx="6" fill="#0d2546" stroke="#a78bfa" stroke-opacity=".6" />
+                <path d="M152 84v-4a8 8 0 0 1 16 0v4" fill="none" stroke="#a78bfa" stroke-width="2.4" /><rect x="149" y="83" width="22" height="11" rx="3" fill="#8b5cf6" />
+              </g>
+              <path id="pf-c1" d="M70 72 C 80 60, 84 58, 90 56" fill="none" stroke="rgba(56,189,248,.4)" stroke-dasharray="2 4" />
+              <circle r="2.6" fill="#7dd3fc"><animateMotion dur="1.4s" repeatCount="indefinite"><mpath href="#pf-c1" /></animateMotion></circle>
+            </svg>
+          )}
+          {k === 'help' && (
+            <svg viewBox="0 0 200 110">
+              <g transform="translate(58 56)">
+                <path d="M-22 4v-6a22 22 0 0 1 44 0v6" fill="none" stroke="#38bdf8" stroke-width="4" />
+                <rect x="-28" y="0" width="12" height="22" rx="5" fill="#0ea5e9" /><rect x="16" y="0" width="12" height="22" rx="5" fill="#0ea5e9" />
+                <path d="M22 22c0 8-8 12-16 12" fill="none" stroke="#38bdf8" stroke-width="2.4" /><circle cx="4" cy="34" r="3.4" fill="#38bdf8" />
+              </g>
+              <g class="pf-b1"><rect x="102" y="18" width="78" height="26" rx="10" fill="rgba(14,165,233,.22)" stroke="#38bdf8" /><circle cx="122" cy="31" r="3" fill="#bae6fd" /><circle cx="134" cy="31" r="3" fill="#bae6fd" /><circle cx="146" cy="31" r="3" fill="#bae6fd" /></g>
+              <g class="pf-b2"><rect x="112" y="54" width="70" height="24" rx="10" fill="rgba(139,92,246,.25)" stroke="#a78bfa" /><path d="M124 66h36" stroke="#ede9fe" stroke-width="3" stroke-linecap="round" /></g>
+              <g class="pf-b3"><circle cx="160" cy="94" r="10" fill="#22c55e" /><path d="M155 94l3.5 3.5 6.5-7" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" /></g>
+            </svg>
+          )}
+          {c.icon && <span class="pf-ic">{c.icon}</span>}
+        </div>
+        <h3>{c.title}</h3>
+        {c.text && <p>{c.text}</p>}
+        {c.tag && <span class="tg">{c.tag}</span>}
+      </div>
+    )
+  })}
+</div>

@@ -56,7 +56,7 @@ export const getHome = memo<any>(() =>
 )
 
 export const getProducts = memo<any[]>(() =>
-  client.fetch(`*[_type == "product" && defined(slug.current)] | order(order asc, name asc){
+  client.fetch(`*[_type == "product" && defined(slug.current)] | order(orderRank asc, order asc, name asc){
     ...,
     "slug": slug.current,
     "modelUrl": model3d.asset->url,
@@ -65,15 +65,15 @@ export const getProducts = memo<any[]>(() =>
 )
 
 export const getIndustries = memo<any[]>(() =>
-  client.fetch(`*[_type == "industry" && defined(slug.current)] | order(order asc, name asc){ ..., "slug": slug.current }`),
+  client.fetch(`*[_type == "industry" && defined(slug.current)] | order(orderRank asc, order asc, name asc){ ..., "slug": slug.current }`),
 )
 
 export const getVideos = memo<any[]>(() =>
-  client.fetch(`*[_type == "video"] | order(order asc){ ..., "src": ${mediaSrc('source')} }`),
+  client.fetch(`*[_type == "video"] | order(orderRank asc, order asc){ ..., "src": ${mediaSrc('source')} }`),
 )
 
 export const getFaqs = memo<any[]>(() =>
-  client.fetch(`*[_type == "faq" && active != false] | order(order asc){ _id, question, answer, keywords }`),
+  client.fetch(`*[_type == "faq" && active != false] | order(orderRank asc, order asc){ _id, question, answer, keywords }`),
 )
 
 export const getPosts = memo<any[]>(() =>

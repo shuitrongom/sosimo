@@ -1,5 +1,6 @@
 ---
 import {getSettings, getPosts} from '../lib/sanity'
+import SocialLinks from './SocialLinks.astro'
 const [s, posts] = await Promise.all([getSettings(), getPosts()])
 const year = new Date().getFullYear()
 const name = s?.companyName || 'SOSIMO®'
@@ -27,7 +28,7 @@ const name = s?.companyName || 'SOSIMO®'
         {(s?.contacts || []).map((c: any) => (
           <a href={c.email ? `mailto:${c.email}` : '#contacto'}>{c.name}{c.phone ? ` · ${c.phone}` : ''}</a>
         ))}
-        {(s?.social || []).map((x: any) => <a href={x.url} rel="noopener" target="_blank">{x.label}</a>)}
+        <SocialLinks social={s?.social} variant="plain" />
       </div>
     </div>
     <div class="fbig" aria-hidden="true">SOSIMO</div>

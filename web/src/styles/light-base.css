@@ -1,0 +1,145 @@
+/* ───────────── SOSIMO® · Modo claro (ajustes a mano) ─────────────
+   El modo claro es el de fábrica. light.css (generado) convierte los colores fijos; aquí van
+   las variables y los detalles finos. Las "pantallas" (.dk) se quedan oscuras en los dos modos:
+   portada 3D, video, visor 3D, tablero de la plataforma, gráficas de impacto e ilustraciones. */
+
+:root[data-theme='light'] {
+  --bg: #f4f8fc;
+  --bg2: #eaf1f9;
+  --card: #ffffff;
+  --line: rgba(15, 23, 42, .1);
+  --txt: #0b1324;
+  --mut: #475569;
+  --dim: #64748b;
+  --sky: #0284c7;
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+/* Zonas que siempre son pantalla oscura */
+:root[data-theme='light'] .dk {
+  --bg: #060a13;
+  --bg2: #0a111f;
+  --card: #0e1727;
+  --line: rgba(255, 255, 255, .08);
+  --txt: #e8eef8;
+  --mut: #94a3bb;
+  --dim: #5f7190;
+  --sky: #38bdf8;
+  color: var(--txt);
+}
+
+/* Fondo general con un brillo suave de marca */
+:root[data-theme='light'] body {
+  background:
+    radial-gradient(1200px 600px at 100% 0%, rgba(14, 165, 233, .07), transparent 60%),
+    radial-gradient(900px 500px at 0% 40%, rgba(139, 92, 246, .05), transparent 60%),
+    var(--bg);
+}
+
+/* Texto con degradado: tonos más profundos para leerse sobre claro */
+:root[data-theme='light'] .grad:not(.dk, .dk *) {
+  background-image: linear-gradient(135deg, #0369a1, #2563eb 50%, #7c3aed);
+}
+
+/* Títulos con brillo: tinta oscura con destello azul */
+:root[data-theme='light'] .h2:not(.dk, .dk *) {
+  background-image: linear-gradient(100deg, #0b1324 0%, #0b1324 40%, #0284c7 50%, #0b1324 60%, #0b1324 100%);
+}
+
+/* Botones con fondo de color de marca: texto blanco */
+:root[data-theme='light'] :is(.btn.p, .btn.wa, .nav-cta, .v3-ctrl button.on, .theme button[aria-checked='true'], .vfi-now, .imp-tag):not(.dk *) {
+  color: #fff;
+}
+
+/* Encabezado */
+:root[data-theme='light'] .site-header.solid {
+  background: rgba(255, 255, 255, .82);
+  box-shadow: 0 6px 24px rgba(15, 23, 42, .06);
+}
+
+:root[data-theme='light'] .site-header:not(.solid) .nav a:not(.nav-cta),
+:root[data-theme='light'] .site-header:not(.solid) .logo {
+  color: #e8eef8;
+}
+
+:root[data-theme='light'] .site-header:not(.solid) .burger {
+  color: #fff;
+  border-color: rgba(255, 255, 255, .25);
+}
+
+:root[data-theme='light'] .theme {
+  background: rgba(255, 255, 255, .8);
+  box-shadow: 0 4px 16px rgba(15, 23, 42, .08);
+}
+
+:root[data-theme='light'] .site-header:not(.solid) .theme {
+  background: rgba(10, 17, 31, .55);
+  border-color: rgba(255, 255, 255, .14);
+}
+
+:root[data-theme='light'] .site-header:not(.solid) .theme button:not([aria-checked='true']) {
+  color: #cbd5e1;
+}
+
+@media (max-width: 900px) {
+  :root[data-theme='light'] .nav {
+    background: rgba(255, 255, 255, .98);
+  }
+
+  :root[data-theme='light'] .site-header:not(.solid) .nav a:not(.nav-cta) {
+    color: var(--txt);
+  }
+}
+
+/* Tarjetas: sombra ligera para que no se pierdan en el fondo claro */
+:root[data-theme='light'] :is(.card, .stp, .si, .tp, .pcard, .imp-k, .pi-hl li, .pi-specs div, .panelbox, .apps, .ct):not(.dk, .dk *) {
+  box-shadow: 0 1px 2px rgba(15, 23, 42, .04), 0 10px 30px rgba(15, 23, 42, .06);
+}
+
+/* Secciones alternas */
+:root[data-theme='light'] .s.alt:not(.dk) {
+  background: linear-gradient(180deg, #eef4fb, #f6f9fd);
+}
+
+/* Redes */
+:root[data-theme='light'] .soc-rail {
+  background: rgba(255, 255, 255, .78);
+  box-shadow: 0 10px 30px rgba(15, 23, 42, .12);
+}
+
+:root[data-theme='light'] .soc-a {
+  background: #fff;
+  color: #0b1324;
+}
+
+:root[data-theme='light'] .soc-a:hover {
+  color: #fff;
+}
+
+/* Apps */
+:root[data-theme='light'] .apps {
+  border-color: rgba(2, 132, 199, .25);
+  background:
+    radial-gradient(600px 200px at 0% 0%, rgba(14, 165, 233, .12), transparent 70%),
+    radial-gradient(500px 220px at 100% 100%, rgba(139, 92, 246, .1), transparent 70%),
+    #fff;
+}
+
+/* Aurora y brillo del cursor: más discretos */
+:root[data-theme='light'] .aurora {
+  opacity: .35;
+}
+
+:root[data-theme='light'] #glow {
+  opacity: .4;
+  mix-blend-mode: multiply;
+}
+
+/* Pie de página: el nombre gigante en tinta muy suave */
+:root[data-theme='light'] .fbig {
+  opacity: .5;
+}

@@ -1,0 +1,78 @@
+---
+// Impacto estimado: cada cifra del panel se muestra como gráfica 3D (barras con volumen).
+// Al pasar el mouse o tocar una cifra, la gráfica simula la tendencia: baja si la cifra reduce un problema
+// (robos, excursiones de temperatura) y sube si es una ganancia (ROI). La forma de la curva es ilustrativa;
+// el valor final es exactamente la cifra del panel.
+interface Props {
+  stats?: {value?: number; suffix?: string; label?: string; how?: string; trend?: string}[]
+}
+const {stats = []} = Astro.props
+const BARS = 12
+
+const items = stats
+  .filter((st) => typeof st?.value === 'number' && st.label)
+  .map((st) => {
+    const label = st.label || ''
+    const auto = /roi|retorno|ganancia|ahorro|aumento|incremento|crecimiento/i.test(label) ? 'up' : 'down'
+    const dir = st.trend === 'up' || st.trend === 'down' ? st.trend : auto
+    // "ROI estimado en 18 meses" → el eje llega al mes 18
+    const months = Number(label.match(/(\d+)\s*mes/i)?.[1]) || 0
+    return {value: st.value as number, suffix: st.suffix || '', label, how: st.how || '', dir, months}
+  })
+const first = items[0]
+const sign = (it: any) => (it.dir === 'down' ? '−' : '+')
+---
+
+{first && (
+  <div class="imp" data-impact={JSON.stringify(items)}>
+    <div class="imp-list" role="tablist" aria-label="Elige una cifra para ver su gráfica">
+      {items.map((it, n) => (
+        <button type="button" role="tab" class={`imp-k rv${n === 0 ? ' on' : ''}`} aria-selected={n === 0 ? 'true' : 'false'} data-imp-i={n}>
+          <span class="imp-v grad" data-count={it.value} data-suffix={it.suffix}>0{it.suffix}</span>
+          <span class="imp-l">{it.label}</span>
+          <svg class={`imp-spark ${it.dir}`} viewBox="0 0 80 30" aria-hidden="true">
+            <path d={it.dir === 'down' ? 'M2 6 L14 6 C 30 8, 40 22, 78 26' : 'M2 27 C 30 26, 50 18, 78 3'} pathLength="1" />
+          </svg>
+          <span class="imp-bar" aria-hidden="true"><i></i></span>
+        </button>
+      ))}
+    </div>
+
+    <div class="imp-stage dk rv" role="tabpanel" aria-live="polite">
+      <div class="imp-top">
+        <div>
+          <span class="imp-kind" data-imp-kind>{first.dir === 'down' ? 'Tendencia a la baja' : 'Tendencia al alza'}</span>
+          <b data-imp-title>{first.label}</b>
+        </div>
+        <div class="imp-big grad" data-imp-big>{sign(first)}{first.value}{first.suffix}</div>
+      </div>
+
+      <div class="imp-3d" data-imp-3d>
+        <div class="imp-plane" data-imp-plane>
+          <div class="imp-floor" aria-hidden="true"></div>
+          <div class="imp-bars" aria-hidden="true">
+            {Array.from({length: BARS}).map((_, i) => (
+              <div class="ib" style={`--i:${i}`}><i class="f"></i><i class="s"></i><i class="t"></i></div>
+            ))}
+          </div>
+          <svg class="imp-line" data-imp-line aria-hidden="true" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="imp-lg" x1="0" x2="1"><stop offset="0" stop-color="#f87171" /><stop offset=".25" stop-color="#38bdf8" /><stop offset="1" stop-color="#a78bfa" /></linearGradient>
+            </defs>
+            <path class="imp-area" data-imp-area d="" />
+            <path class="imp-path" data-imp-path d="" pathLength="1" />
+            <circle class="imp-dot" data-imp-dot r="6" cx="-20" cy="-20" />
+          </svg>
+          <span class="imp-tag" data-imp-tag aria-hidden="true"></span>
+        </div>
+        <span class="imp-sweep" aria-hidden="true"></span>
+      </div>
+      <div class="imp-pts" aria-hidden="true">{Array.from({length: 14}).map((_, n) => <i style={`--p:${n}`}></i>)}</div>
+
+      <div class="imp-axis" aria-hidden="true"><span data-imp-from></span><span data-imp-mid></span><span data-imp-to></span></div>
+      <div class="imp-leg" aria-hidden="true"><span class="a" data-imp-a></span><span class="b">Con SOSIMO®</span></div>
+      <p class="imp-how" data-imp-how hidden={!first.how}>{first.how}</p>
+      <p class="imp-ill">Gráfica ilustrativa: la forma de la tendencia es un ejemplo; el valor final es la cifra estimada.</p>
+    </div>
+  </div>
+)}

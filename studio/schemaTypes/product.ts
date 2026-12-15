@@ -1,4 +1,5 @@
 import { defineType } from 'sanity'
+import { orderRankField, orderRankOrdering } from '@sanity/orderable-document-list'
 import { f, strings, required } from './helpers'
 
 const G = (group: string, extra: Record<string, any> = {}) => ({ group, ...extra })
@@ -49,7 +50,9 @@ export const product = defineType({
     strings('highlights', 'Puntos destacados', 'Frases cortas con lo mejor del producto. Una por renglón.', G('basic')),
     f('recommendedUse', 'Uso recomendado', 'string', 'Ejemplo: Gestión logística • Cadena de suministro • Paquetes', G('basic')),
     f('featured', 'Mostrar en la página de inicio', 'boolean', 'Apágalo si no quieres que aparezca en el inicio (seguirá en la sección de productos).', G('basic', { initialValue: true })),
-    f('order', 'Orden', 'number', 'El 1 aparece primero, luego el 2, etc.', G('basic', { initialValue: 10 })),
+    // El orden se cambia arrastrando en la lista «Productos» (el campo numérico queda oculto como respaldo).
+    orderRankField({ type: 'product', newItemPosition: 'after' }),
+    f('order', 'Orden (respaldo)', 'number', undefined, G('basic', { initialValue: 10, hidden: true })),
 
     f('images', 'Fotos del producto', 'array', 'La primera es la principal. Fondo claro o transparente se ve mejor. Mínimo 1200 px de ancho.', {
       ...G('media'),
@@ -87,6 +90,6 @@ export const product = defineType({
 
     f('seo', 'Google (SEO)', 'seo', undefined, G('seo')),
   ],
-  orderings: [{ title: 'Orden', name: 'orderAsc', by: [{ field: 'order', direction: 'asc' }] }],
+  orderings: [orderRankOrdering],
   preview: { select: { title: 'name', subtitle: 'tagline', media: 'images.0' } },
 })

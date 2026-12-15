@@ -48,7 +48,7 @@ const ld = [
   jsonLd={ld}
   ogType="product"
 >
-  <section class="phero">
+  <section class="phero dk">
     <div class="wrap">
       <div class="crumbs"><a href="/">Inicio</a> / <a href="/productos">Productos</a> / {p.name}</div>
       <h1>{p.name}</h1>
@@ -77,13 +77,17 @@ const ld = [
         )}
         {has3d && imgs.length > 0 && (
           <div class="pphotos">
-            <h2>Fotos del producto</h2>
+            <div class="pph-h">
+              <h2>Fotos del producto</h2>
+              <button class="btn s sm" type="button" data-pm-open={JSON.stringify({slug: p.slug, tab: '3d'})}>Ver en 3D a pantalla completa</button>
+            </div>
             <div class={`pph-grid n${Math.min(imgs.length, 4)}`}>
-              {imgs.map((im: any) => (
-                <a class="pph" href={img(im, 1600)} target="_blank" rel="noopener">
+              {imgs.map((im: any, n: number) => (
+                <button class="pph" type="button" data-pm-open={JSON.stringify({slug: p.slug, tab: 'fotos', i: n})} aria-label={`Ver foto ${n + 1} de ${p.name}`}>
                   <img src={img(im, 600)} alt={im.alt || p.name} loading="lazy" />
+                  <i class="pph-z" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6" /><path d="m20 20-4.5-4.5M11 8v6M8 11h6" /></svg></i>
                   {im.alt && <span>{im.alt}</span>}
-                </a>
+                </button>
               ))}
             </div>
           </div>

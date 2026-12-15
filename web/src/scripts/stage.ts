@@ -62,8 +62,10 @@ export async function initStage(root: HTMLElement) {
   const key = new THREE.SpotLight(0xffffff, 120, 30, 0.5, 0.6, 1.6)
   key.position.set(3, 5, 6)
   scene.add(key, key.target)
-  const rim = new THREE.PointLight(0x0ea5e9, 60, 20); rim.position.set(-4, 1, -3); scene.add(rim)
-  const rim2 = new THREE.PointLight(0x8b5cf6, 45, 20); rim2.position.set(4, -1, -3); scene.add(rim2)
+  // Luces de contorno de color: separan el producto del fondo y le dan relieve
+  const rim = new THREE.PointLight(0x22d3ee, 150, 22); rim.position.set(-4, 1.2, -2.5); scene.add(rim)
+  const rim2 = new THREE.PointLight(0xa78bfa, 120, 22); rim2.position.set(4, -0.5, -2.5); scene.add(rim2)
+  const under = new THREE.PointLight(0x38bdf8, 40, 12); under.position.set(0, -2.5, 2); scene.add(under)
 
   // Sombra luminosa bajo el producto (sin disco ni caja: el producto flota libre)
   const glowC = document.createElement('canvas'); glowC.width = glowC.height = 256
@@ -155,7 +157,26 @@ export async function initStage(root: HTMLElement) {
       }
       loadEl?.classList.remove('on')
     }
-    if (!content) content = preset.build()
+    if (!content) {
+      content = preset.build()
+      // Giro al blanco: las formas de muestra pasan de blanco puro a plata/titanio frío (más relieve y contraste).
+      // Los modelos .glb reales no se tocan.
+      const steel = new THREE.Color(0xc3cfdd)
+      const seen = new Set<THREE.Material>()
+      content.traverse((n: any) => {
+        for (const m of Array.isArray(n.material) ? n.material : [n.material]) {
+          if (!m || seen.has(m) || !m.color || !('roughness' in m)) continue
+          seen.add(m)
+          const c = m.color as THREE.Color
+          if (c.r > 0.78 && c.g > 0.78 && c.b > 0.78) {
+            c.lerp(steel, 0.75)
+            m.roughness = Math.min(m.roughness ?? 0.4, 0.36)
+            m.metalness = Math.max(m.metalness ?? 0, 0.28)
+            m.envMapIntensity = 1.25
+          }
+        }
+      })
+    }
 
     // Normaliza tamaño y centra: así cualquier producto (o .glb) queda bien encuadrado
     const wrap = new THREE.Group()
@@ -211,6 +232,8 @@ export async function initStage(root: HTMLElement) {
     if (linkEl) { linkEl.href = `/productos/${it.slug}`; linkEl.querySelector('b')!.textContent = it.name }
     if (capEl) { capEl.textContent = note; capEl.hidden = !note }
     railBtns.forEach((b, i) => { b.classList.toggle('on', i === index); b.setAttribute('aria-selected', String(i === index)) })
+    // Avisa a la página qué producto se muestra (el panel de información cambia con él)
+    root.dispatchEvent(new CustomEvent('v3:product', { detail: { slug: it.slug, index }, bubbles: true }))
     pitch = basePitch
     refresh()
   }
