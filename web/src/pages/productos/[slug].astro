@@ -50,9 +50,9 @@ const ld = [
 >
   <section class="phero dk">
     <div class="wrap">
-      <div class="crumbs"><a href="/">Inicio</a> / <a href="/productos">Productos</a> / {p.name}</div>
-      <h1>{p.name}</h1>
-      {p.tagline && <p>{p.tagline}</p>}
+      <div class="crumbs"><a href="/">Inicio</a> / <a href="/productos">Productos</a> / <span data-pd-name>{p.name}</span></div>
+      <h1 data-pd-name>{p.name}</h1>
+      <p data-pd-tag hidden={!p.tagline}>{p.tagline}</p>
     </div>
   </section>
 
@@ -75,48 +75,83 @@ const ld = [
             )}
           </div>
         )}
-        {has3d && imgs.length > 0 && (
-          <div class="pphotos">
-            <div class="pph-h">
-              <h2>Fotos del producto</h2>
-              <button class="btn s sm" type="button" data-pm-open={JSON.stringify({slug: p.slug, tab: '3d'})}>Ver en 3D a pantalla completa</button>
+        {/* Fotos de cada producto: se muestra solo la del producto elegido en el visor */}
+        {has3d && all.map((q: any) => {
+          const qi = q.images || []
+          return qi.length > 0 && (
+            <div class="pphotos" data-pd={q.slug} hidden={q.slug !== p.slug}>
+              <div class="pph-h">
+                <h2>Fotos del producto</h2>
+                <button class="btn s sm" type="button" data-pm-open={JSON.stringify({slug: q.slug, tab: '3d'})}>Ver en 3D a pantalla completa</button>
+              </div>
+              <div class={`pph-grid n${Math.min(qi.length, 4)}`}>
+                {qi.map((im: any, n: number) => (
+                  <button class="pph" type="button" data-pm-open={JSON.stringify({slug: q.slug, tab: 'fotos', i: n})} aria-label={`Ver foto ${n + 1} de ${q.name}`}>
+                    <img src={img(im, 600)} alt={im.alt || q.name} loading="lazy" />
+                    <i class="pph-z" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6" /><path d="m20 20-4.5-4.5M11 8v6M8 11h6" /></svg></i>
+                    {im.alt && <span>{im.alt}</span>}
+                  </button>
+                ))}
+              </div>
             </div>
-            <div class={`pph-grid n${Math.min(imgs.length, 4)}`}>
-              {imgs.map((im: any, n: number) => (
-                <button class="pph" type="button" data-pm-open={JSON.stringify({slug: p.slug, tab: 'fotos', i: n})} aria-label={`Ver foto ${n + 1} de ${p.name}`}>
-                  <img src={img(im, 600)} alt={im.alt || p.name} loading="lazy" />
-                  <i class="pph-z" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6" /><path d="m20 20-4.5-4.5M11 8v6M8 11h6" /></svg></i>
-                  {im.alt && <span>{im.alt}</span>}
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
+          )
+        })}
       </div>
 
-      <div class="panelbox">
-        {paragraphs(p.description).map((t: string) => <p style="color:var(--mut);line-height:1.75;margin-bottom:12px">{t}</p>)}
-        {(p.highlights || []).length > 0 && (
-          <>
-            <h2>Lo más importante</h2>
-            <ul class="hl">{p.highlights.map((x: string) => <li>{x}</li>)}</ul>
-          </>
-        )}
-        {(p.specs || []).length > 0 && (
-          <>
-            <h2>Especificaciones</h2>
-            <table class="specs"><tbody>{p.specs.map((x: any) => <tr><th>{x.label}</th><td>{x.value}</td></tr>)}</tbody></table>
-          </>
-        )}
-        {p.recommendedUse && (<><h2>Uso recomendado</h2><p style="color:var(--mut)">{p.recommendedUse}</p></>)}
-        <div class="btns">
-          <a class="btn p" href="#cotizar">Solicitar cotización</a>
-          {wa && <a class="btn wa" href={wa} target="_blank" rel="noopener">WhatsApp</a>}
-          {p.datasheetUrl && <a class="btn s" href={p.datasheetUrl} target="_blank" rel="noopener">Ficha técnica (PDF)</a>}
-        </div>
+      {/* Información de cada producto: cambia junto con el visor 3D (evento v3:product) */}
+      <div data-pd-box>
+        {all.map((q: any) => {
+          const qwa = waLink(s?.mainWhatsapp, `Hola, quiero cotizar: ${q.name}`)
+          return (
+            <div class="panelbox" data-pd={q.slug} data-pd-title={q.seo?.title || q.name} data-pd-tagline={q.tagline || ''} data-pd-label={q.name} hidden={q.slug !== p.slug}>
+              {paragraphs(q.description).map((t: string) => <p style="color:var(--mut);line-height:1.75;margin-bottom:12px">{t}</p>)}
+              {(q.highlights || []).length > 0 && (
+                <>
+                  <h2>Lo más importante</h2>
+                  <ul class="hl">{q.highlights.map((x: string) => <li>{x}</li>)}</ul>
+                </>
+              )}
+              {(q.specs || []).length > 0 && (
+                <>
+                  <h2>Especificaciones</h2>
+                  <table class="specs"><tbody>{q.specs.map((x: any) => <tr><th>{x.label}</th><td>{x.value}</td></tr>)}</tbody></table>
+                </>
+              )}
+              {q.recommendedUse && (<><h2>Uso recomendado</h2><p style="color:var(--mut)">{q.recommendedUse}</p></>)}
+              <div class="btns">
+                <a class="btn p" href="#cotizar">Solicitar cotización</a>
+                {qwa && <a class="btn wa" href={qwa} target="_blank" rel="noopener">WhatsApp</a>}
+                {q.datasheetUrl && <a class="btn s" href={q.datasheetUrl} target="_blank" rel="noopener">Ficha técnica (PDF)</a>}
+              </div>
+            </div>
+          )
+        })}
       </div>
     </div>
   </section>
+
+  <style is:global>
+    [data-pd][hidden] { display: none !important; }
+  </style>
+  <script>
+    // Ficha de producto: al elegir otro producto en la tira del visor 3D cambia toda la información
+    document.addEventListener('v3:product', (e) => {
+      const slug = (e as CustomEvent).detail?.slug as string
+      if (!slug) return
+      const box = document.querySelector<HTMLElement>(`[data-pd-box] [data-pd="${CSS.escape(slug)}"]`)
+      if (!box || !box.hidden) return
+      document.querySelectorAll<HTMLElement>('[data-pd]').forEach((el) => (el.hidden = el.dataset.pd !== slug))
+      const name = box.dataset.pdLabel || ''
+      document.querySelectorAll<HTMLElement>('[data-pd-name]').forEach((el) => (el.textContent = name))
+      const tag = document.querySelector<HTMLElement>('[data-pd-tag]')
+      if (tag) { tag.textContent = box.dataset.pdTagline || ''; tag.hidden = !box.dataset.pdTagline }
+      const sel = document.querySelector<HTMLSelectElement>('#cotizar select[name=interest]')
+      if (sel && [...sel.options].some((o) => o.value === name)) sel.value = name
+      const cut = document.title.indexOf(' | ')
+      document.title = (box.dataset.pdTitle || name) + (cut >= 0 ? document.title.slice(cut) : '')
+      history.replaceState(null, '', `/productos/${slug}`)
+    })
+  </script>
 
   <section class="cta" id="cotizar">
     <div class="wrap cta-grid">
