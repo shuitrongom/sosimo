@@ -1,0 +1,13 @@
+33:  <p class="priv">Usaremos tus datos únicamente para responder tu solicitud.</p>
+47:export const getSettings = memo<any>(() => client.fetch(`*[_id == "siteSettings"][0]`))
+styles\global.css:1901:.prose {
+styles\global.css:1909:.prose h2 {
+styles\global.css:1916:.prose h3 {
+styles\global.css:1922:.prose p {
+styles\global.css:1926:.prose ul,
+styles\global.css:1927:.prose ol {
+styles\global.css:1931:.prose li {
+styles\global.css:1935:.prose a {
+styles\global.css:1939:.prose blockquote {
+styles\global.css:1947:.prose img {
+styles\global.css:1952:.prose figure {

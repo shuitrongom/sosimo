@@ -1,0 +1,7 @@
+37:  <section class="phero dk">
+38:    <div class="wrap">
+39:      <div class="crumbs"><a href="/">Inicio</a> / <a href="/blog">Blog</a></div>
+44:  <article class="s">
+45:    <div class="wrap">
+47:      <div class="prose" set:html={html} />
+48:      <div class="btns" style="justify-content:center;margin-top:56px"><a class="btn p" href="/#contacto">Agenda una Discovery Session</a></div>

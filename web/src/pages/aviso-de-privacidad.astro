@@ -1,0 +1,109 @@
+---
+import Base from '../layouts/Base.astro'
+import {getSettings} from '../lib/sanity'
+
+const s = await getSettings()
+const empresa = s?.companyName || 'SOSIMO®'
+const correo = 'info@sosimosm.com'
+---
+
+<Base
+  title="Aviso de privacidad"
+  description="Aviso de privacidad de SOSIMO®: qué datos recabamos en el formulario de contacto, para qué los usamos y cómo ejercer tus derechos ARCO."
+  path="/aviso-de-privacidad"
+>
+  <section class="phero dk">
+    <div class="wrap">
+      <div class="crumbs"><a href="/">Inicio</a> / Aviso de privacidad</div>
+      <h1>Aviso de <span class="grad">privacidad.</span></h1>
+      <p>Cómo cuidamos los datos personales que nos compartes.</p>
+    </div>
+  </section>
+
+  <section class="s">
+    <div class="wrap legal">
+      <p class="upd">Última actualización: diciembre de 2026</p>
+
+      <h2>1. Responsable de tus datos</h2>
+      <p>
+        {empresa}, distribuidor autorizado CARGOVIU®, con domicilio en la Ciudad de México, es responsable del tratamiento de tus datos
+        personales conforme a la Ley Federal de Protección de Datos Personales en Posesión de los Particulares. Para cualquier
+        asunto sobre este aviso escríbenos a <a href={`mailto:${correo}`}>{correo}</a>.
+      </p>
+
+      <h2>2. Datos que recabamos</h2>
+      <p>Cuando llenas el formulario de contacto nos compartes, de forma voluntaria:</p>
+      <ul>
+        <li>Nombre y empresa.</li>
+        <li>Correo electrónico y teléfono o WhatsApp.</li>
+        <li>El producto o servicio que te interesa y el mensaje que escribes.</li>
+      </ul>
+      <p>No solicitamos datos personales sensibles ni datos financieros a través del sitio.</p>
+
+      <h2>3. Para qué usamos tus datos</h2>
+      <ul>
+        <li>Responder tu mensaje y darte seguimiento.</li>
+        <li>Agendar una Discovery Session o enviarte la cotización o información de producto que solicites.</li>
+      </ul>
+      <p>No usamos tus datos para finalidades distintas a las anteriores.</p>
+
+      <h2>4. Con quién se comparten</h2>
+      <p>No vendemos ni cedemos tus datos. Para operar el sitio y atender tu solicitud utilizamos proveedores que procesan información por cuenta nuestra:</p>
+      <ul>
+        <li>Cloudflare, que aloja el sitio y procesa el envío del formulario.</li>
+        <li>Resend, que envía a nuestro equipo el correo con tu mensaje.</li>
+        <li>Google Workspace, donde recibimos y guardamos ese correo.</li>
+      </ul>
+      <p>Si decides escribirnos por WhatsApp, esa conversación se rige además por las políticas de WhatsApp.</p>
+
+      <h2>5. Medición de visitas</h2>
+      <p>
+        Si activamos herramientas de estadísticas del sitio (por ejemplo, Google Analytics), se usan para conocer de forma
+        agregada cómo se visita el sitio. Puedes limitar o bloquear las cookies desde la configuración de tu navegador.
+      </p>
+
+      <h2>6. Tus derechos (ARCO)</h2>
+      <p>
+        Tienes derecho a Acceder a tus datos, Rectificarlos, Cancelarlos u Oponerte a su uso, así como a revocar tu consentimiento.
+        Para ejercerlos envía un correo a <a href={`mailto:${correo}`}>{correo}</a> con tu nombre, un medio para responderte, la descripción
+        clara de lo que solicitas y una copia de una identificación oficial. Te responderemos en un plazo máximo de 20 días hábiles.
+      </p>
+      <p>Si consideras que tu derecho fue vulnerado, puedes acudir ante la autoridad competente en materia de protección de datos personales.</p>
+
+      <h2>7. Cambios a este aviso</h2>
+      <p>Si este aviso cambia, publicaremos la versión actualizada en esta misma página, con su fecha de actualización.</p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .legal {
+    max-width: 780px;
+  }
+  .legal h2 {
+    font-size: 1.15rem;
+    margin: 28px 0 8px;
+  }
+  .legal p,
+  .legal li {
+    color: var(--mut);
+    line-height: 1.75;
+  }
+  .legal p {
+    margin-bottom: 12px;
+  }
+  .legal ul {
+    margin: 0 0 12px 20px;
+    list-style: disc;
+  }
+  .legal li {
+    margin-bottom: 4px;
+  }
+  .legal a {
+    color: var(--cy, #0ea5e9);
+    text-decoration: underline;
+  }
+  .legal .upd {
+    font-size: 0.9rem;
+  }
+</style>
